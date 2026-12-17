@@ -1,0 +1,24 @@
+{
+  "name": "durable-git",
+  "version": "1.0.0",
+  "description": "Durable Git Server (DO Actor + Ultra-Slim SQLite WAL + Direct ObjectStore) in TypeScript with Formal Verification",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node --no-warnings dist/server.js",
+    "test:unit": "npm run build && node --no-warnings --test dist/tests/unit.test.js",
+    "verify:formal": "npm run build && node --no-warnings dist/verify/run-all.js",
+    "bench": "npm run build && node --no-warnings dist/bench/benchmark.js",
+    "bench:linux": "npm run build && node --no-warnings dist/bench/linux-kernel-bench.js",
+    "verify:cf-do": "npm run build && node --no-warnings dist/bench/cf-do-verify.js",
+    "bench:cf-do": "npm run build && node --no-warnings dist/bench/cf-do-bench.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

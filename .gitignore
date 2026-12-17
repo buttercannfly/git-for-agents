@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.data/
+.wrangler/
+.dry-dist/
+*.sqlite*
+.DS_Store
+durable-git.zip
+benchmark-report.json
+linux-kernel-report.json
+verification-report.json

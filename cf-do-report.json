@@ -1,0 +1,724 @@
+{
+  "timestamp": "2026-12-17T02:28:38.408Z",
+  "deployment": {
+    "workerUrl": "https://durable-git-do.aipexassistant.workers.dev",
+    "demoRepoUrl": "https://durable-git-do.aipexassistant.workers.dev/demo.git",
+    "versionId": "18194669-6695-4500-9685-17f8c62f411a",
+    "r2Bucket": "durable-git-do-bench",
+    "r2Location": "APAC",
+    "doClass": "RepoDurableObject",
+    "doStorage": "new_sqlite_classes",
+    "bundleKiB": 130.69,
+    "gzipKiB": 28.19,
+    "startupMs": 8
+  },
+  "liveVerification": {
+    "passed": true,
+    "totalChecks": 13,
+    "passedChecks": 13,
+    "colo": "WAW",
+    "endpoint": "https://durable-git-do.aipexassistant.workers.dev",
+    "checks": [
+      {
+        "id": "T1_small_inline_zero_r2",
+        "passed": true,
+        "detail": "packsInline=1, r2Puts=0"
+      },
+      {
+        "id": "T8_head_and_v1_v2_clone",
+        "passed": true,
+        "detail": "HEAD auto-corrected to master, v1 & v2 fsck clean"
+      },
+      {
+        "id": "T8b_annotated_tag_peel",
+        "passed": true,
+        "detail": "tag v1.0.0 peeled to ba3e3cd1"
+      },
+      {
+        "id": "T2_large_r2_bypass",
+        "passed": true,
+        "detail": "packsExternal=1, sqliteSize=53248B"
+      },
+      {
+        "id": "T3_thin_pack_delta",
+        "passed": true,
+        "detail": "thin-pack delta accepted, cloned, and fsck --full clean"
+      },
+      {
+        "id": "T9_r2_clone_cache_zero_sql",
+        "passed": true,
+        "detail": "x-pack-cache=hit, readQueryDelta=0, hits=2"
+      },
+      {
+        "id": "T7_shallow_deepen_unshallow",
+        "passed": true,
+        "detail": "Protocol v1 & v2 depth=1 -> depth=3 -> unshallow + fsck clean"
+      },
+      {
+        "id": "T4_occ_same_branch_race",
+        "passed": true,
+        "detail": "8 concurrent pushes to refs/heads/main -> strictly 1 winner, 7 OCC rejections"
+      },
+      {
+        "id": "T5_concurrent_8_branches",
+        "passed": true,
+        "detail": "8/8 branches committed (occConflicts=7, maxBatch=1)"
+      },
+      {
+        "id": "T6_atomic_push_rollback",
+        "passed": true,
+        "detail": "1 stale ref rolled back entire atomic batch cleanly"
+      },
+      {
+        "id": "T10_auto_and_manual_flush_to_r2",
+        "passed": true,
+        "detail": "34 pushes -> autoFlush=2, packsInline=0, packsExternal=2, sqlite=61440B"
+      },
+      {
+        "id": "T11_adversarial_rejections",
+        "passed": true,
+        "detail": "Rejected corrupted pack SHA-1, broken connectivity, and invalid ref name"
+      },
+      {
+        "id": "T12_multi_repo_do_isolation",
+        "passed": true,
+        "detail": "4 parallel independent DO Actors pushed, cloned, and verified"
+      }
+    ]
+  },
+  "targets": {
+    "liveEdge": {
+      "id": "cf-do-live-edge",
+      "label": "Cloudflare DO+SQLite+R2 (Global Edge)",
+      "baseUrl": "https://durable-git-do.aipexassistant.workers.dev",
+      "isLocalWorkerd": false,
+      "baselinePing": {
+        "colo": "LAX",
+        "rttP50Ms": 369.48,
+        "rttMinMs": 331.85,
+        "rttMaxMs": 646.75
+      },
+      "w1_singleRepoSmallPush": {
+        "results": {
+          "C=1": {
+            "count": 16,
+            "errors": 0,
+            "errorRatePct": 0,
+            "durationSec": 6.02,
+            "opsPerSec": 2.7,
+            "p50Ms": 366.11,
+            "p95Ms": 445.83,
+            "p99Ms": 445.83,
+            "minMs": 295.18,
+            "maxMs": 458.45,
+            "serverTiming": {
+              "colo": "LAX",
+              "samples": 16,
+              "totalP50Ms": 65,
+              "totalP99Ms": 84,
+              "doP50Ms": 65,
+              "doP99Ms": 84,
+              "parseP50Ms": 0,
+              "r2P50Ms": 0
+            }
+          },
+          "C=8": {
+            "count": 124,
+            "errors": 0,
+            "errorRatePct": 0,
+            "durationSec": 6.33,
+            "opsPerSec": 19.6,
+            "p50Ms": 342.6,
+            "p95Ms": 728.95,
+            "p99Ms": 991.19,
+            "minMs": 264.94,
+            "maxMs": 1180.78,
+            "serverTiming": {
+              "colo": "LAX",
+              "samples": 124,
+              "totalP50Ms": 74,
+              "totalP99Ms": 220,
+              "doP50Ms": 74,
+              "doP99Ms": 220,
+              "parseP50Ms": 0,
+              "r2P50Ms": 0
+            }
+          },
+          "C=32": {
+            "count": 476,
+            "errors": 0,
+            "errorRatePct": 0,
+            "durationSec": 6.76,
+            "opsPerSec": 70.4,
+            "p50Ms": 364.66,
+            "p95Ms": 803.5,
+            "p99Ms": 1104.59,
+            "minMs": 256.62,
+            "maxMs": 1716.97,
+            "serverTiming": {
+              "colo": "SEA",
+              "samples": 476,
+              "totalP50Ms": 76,
+              "totalP99Ms": 253,
+              "doP50Ms": 76,
+              "doP99Ms": 253,
+              "parseP50Ms": 0,
+              "r2P50Ms": 0
+            }
+          }
+        },
+        "groupCommitMaxBatchSize": 1,
+        "groupCommitBatches": 622
+      },
+      "w2_multiRepoFleet": {
+        "fleet16": {
+          "count": 279,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 6.39,
+          "opsPerSec": 43.7,
+          "p50Ms": 315.12,
+          "p95Ms": 611.26,
+          "p99Ms": 687.33,
+          "minMs": 245.33,
+          "maxMs": 774.67,
+          "serverTiming": {
+            "colo": "LAX",
+            "samples": 279,
+            "totalP50Ms": 61,
+            "totalP99Ms": 358,
+            "doP50Ms": 61,
+            "doP99Ms": 358,
+            "parseP50Ms": 0,
+            "r2P50Ms": 0
+          }
+        },
+        "fleet32": {
+          "count": 519,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 6.44,
+          "opsPerSec": 80.5,
+          "p50Ms": 352.16,
+          "p95Ms": 578.41,
+          "p99Ms": 706.95,
+          "minMs": 226.7,
+          "maxMs": 1066.39,
+          "serverTiming": {
+            "colo": "WAW",
+            "samples": 519,
+            "totalP50Ms": 72,
+            "totalP99Ms": 347,
+            "doP50Ms": 72,
+            "doP99Ms": 347,
+            "parseP50Ms": 0,
+            "r2P50Ms": 0
+          }
+        }
+      },
+      "w3_largePush256KB": {
+        "results": {
+          "C=1": {
+            "count": 15,
+            "errors": 0,
+            "errorRatePct": 0,
+            "durationSec": 19.38,
+            "opsPerSec": 0.8,
+            "mbPerSec": 0.19,
+            "p50Ms": 1195.79,
+            "p95Ms": 1626.05,
+            "p99Ms": 1626.05,
+            "minMs": 930.35,
+            "maxMs": 2502.23,
+            "serverTiming": {
+              "colo": "LAX",
+              "samples": 15,
+              "totalP50Ms": 683,
+              "totalP99Ms": 1019,
+              "doP50Ms": 45,
+              "doP99Ms": 63,
+              "parseP50Ms": 0,
+              "r2P50Ms": 644
+            }
+          },
+          "C=8": {
+            "count": 40,
+            "errors": 0,
+            "errorRatePct": 0,
+            "durationSec": 12.61,
+            "opsPerSec": 3.2,
+            "mbPerSec": 0.79,
+            "p50Ms": 1547.13,
+            "p95Ms": 3832.43,
+            "p99Ms": 4226.28,
+            "minMs": 947.81,
+            "maxMs": 4292.81,
+            "serverTiming": {
+              "colo": "LAX",
+              "samples": 40,
+              "totalP50Ms": 614,
+              "totalP99Ms": 1715,
+              "doP50Ms": 50,
+              "doP99Ms": 190,
+              "parseP50Ms": 0,
+              "r2P50Ms": 565
+            }
+          }
+        },
+        "sqliteDatabaseSizeBytes": 86016,
+        "packsExternal": 55,
+        "packsInline": 1,
+        "r2Puts": 0
+      },
+      "w4_hotFullClone": {
+        "results": {
+          "C=1": {
+            "count": 4,
+            "errors": 0,
+            "errorRatePct": 0,
+            "durationSec": 6.37,
+            "opsPerSec": 0.6,
+            "mbPerSec": 0.93,
+            "p50Ms": 1241.42,
+            "p95Ms": 1660.38,
+            "p99Ms": 1660.38,
+            "minMs": 960.46,
+            "maxMs": 2507.54,
+            "cacheHits": 4,
+            "serverTiming": {
+              "colo": "LAX",
+              "samples": 4,
+              "totalP50Ms": 385,
+              "totalP99Ms": 470,
+              "doP50Ms": 80,
+              "doP99Ms": 176,
+              "parseP50Ms": 0,
+              "r2P50Ms": 287
+            },
+            "coldMissMs": 4202.79,
+            "coldServerDoMs": 1855
+          },
+          "C=16": {
+            "count": 94,
+            "errors": 0,
+            "errorRatePct": 0,
+            "durationSec": 7.04,
+            "opsPerSec": 13.4,
+            "mbPerSec": 19.8,
+            "p50Ms": 874.54,
+            "p95Ms": 2612.61,
+            "p99Ms": 3006.04,
+            "minMs": 436.44,
+            "maxMs": 3342.38,
+            "cacheHits": 94,
+            "serverTiming": {
+              "colo": "LAX",
+              "samples": 94,
+              "totalP50Ms": 194,
+              "totalP99Ms": 554,
+              "doP50Ms": 25,
+              "doP99Ms": 195,
+              "parseP50Ms": 0,
+              "r2P50Ms": 170
+            },
+            "coldMissMs": 4202.79,
+            "coldServerDoMs": 1855
+          }
+        },
+        "readQueryDeltaOnHotClone": 0,
+        "cloneCacheHitsOnHotClone": 98
+      },
+      "w5_incrementalFetch": {
+        "C=1": {
+          "count": 5,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 5.7,
+          "opsPerSec": 0.9,
+          "p50Ms": 1221.59,
+          "p95Ms": 1242.87,
+          "p99Ms": 1242.87,
+          "minMs": 982.27,
+          "maxMs": 1266.24,
+          "serverTiming": {
+            "colo": "WAW",
+            "samples": 5,
+            "totalP50Ms": 997,
+            "totalP99Ms": 1000,
+            "doP50Ms": 815,
+            "doP99Ms": 819,
+            "parseP50Ms": 0,
+            "r2P50Ms": 0
+          }
+        },
+        "C=16": {
+          "count": 72,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 5.95,
+          "opsPerSec": 12.1,
+          "p50Ms": 1116.75,
+          "p95Ms": 1837.69,
+          "p99Ms": 2100.56,
+          "minMs": 910.59,
+          "maxMs": 2580.61,
+          "serverTiming": {
+            "colo": "LAX",
+            "samples": 72,
+            "totalP50Ms": 764,
+            "totalP99Ms": 1195,
+            "doP50Ms": 729,
+            "doP99Ms": 1008,
+            "parseP50Ms": 0,
+            "r2P50Ms": 0
+          }
+        }
+      },
+      "w6_gitCliMedianMs": {
+        "pushSmallMs": 1434.6,
+        "cloneFullV2Ms": 4003,
+        "cloneShallow1V2Ms": 6404.8,
+        "fetchIncrementalV2Ms": 3327.4
+      },
+      "w7_mediumScaleAndFlush": {
+        "objectsCount": 583,
+        "packSizeMB": 4.05,
+        "initialBulkPushMs": 2906,
+        "initialBulkServerTotalMs": 1025,
+        "initialBulkServerDoMs": 269,
+        "initialBulkServerParseMs": 0,
+        "initialBulkServerR2Ms": 730,
+        "coldCloneMs": 9546.8,
+        "fsckColdOk": true,
+        "sqliteBeforeFlushBytes": 98304,
+        "bytesPerObjBeforeFlush": 212.3,
+        "inlinePushesCount": 40,
+        "autoFlushTriggered": true,
+        "flushOutcome": {
+          "packsInlineAfterFlush": 0,
+          "packsExternalAfterFlush": 7,
+          "sqliteAfterFlushBytes": 106496,
+          "bytesPerObjAfterFlush": 182.7
+        },
+        "postFlushCloneMs": 9721.2,
+        "fsckPostFlushOk": true,
+        "postFlushIncFetchMs": 4794.4
+      }
+    }
+  },
+  "baselines": {
+    "note": "Gitea CE 28.4.0 与 GitLab CE 19.6.4 为 Apple M4 本地 loopback (127.0.0.1, <1ms RTT) 实测基线；Durable Git 仅保留 Cloudflare Workers + DO SQLite + R2 线上全球边缘实测（含约 369ms WAN/代理 RTT，同时提供 Server-Timing 边缘服务端拆解），不含任何本地 Durable Git 数据。",
+    "machine": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "cpus": 10,
+      "cpuModel": "Apple M4",
+      "totalMemGB": 16,
+      "nodeVersion": "v22.18.0"
+    },
+    "giteaCe": {
+      "id": "gitea",
+      "target": "gitea",
+      "version": "gitea version 28.4.0 built with go1.27.4",
+      "storageMode": "Go + SQLite + bare git repositories",
+      "w1_singleRepoSmallPush": {
+        "C=1": {
+          "count": 22,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.7,
+          "opsPerSec": 4.7,
+          "p50Ms": 212.72,
+          "p95Ms": 214.06,
+          "p99Ms": 215.21,
+          "minMs": 211.19,
+          "maxMs": 217.28
+        },
+        "C=8": {
+          "count": 96,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.61,
+          "opsPerSec": 20.8,
+          "p50Ms": 379.91,
+          "p95Ms": 397.66,
+          "p99Ms": 408.17,
+          "minMs": 325.8,
+          "maxMs": 417.87
+        },
+        "C=32": {
+          "count": 103,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 5.36,
+          "opsPerSec": 19.2,
+          "p50Ms": 1604.97,
+          "p95Ms": 2250.29,
+          "p99Ms": 2548.68,
+          "minMs": 469.28,
+          "maxMs": 2949.86
+        }
+      },
+      "w2_multiRepoFleet16SmallPush": {
+        "count": 71,
+        "errors": 0,
+        "errorRatePct": 0,
+        "durationSec": 5.28,
+        "opsPerSec": 13.4,
+        "p50Ms": 954.04,
+        "p95Ms": 1672.99,
+        "p99Ms": 3766.84,
+        "minMs": 517.65,
+        "maxMs": 4930.92
+      },
+      "w3_largePush256KB": {
+        "C=1": {
+          "count": 40,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 8.83,
+          "opsPerSec": 4.5,
+          "mbPerSec": 1.13,
+          "p50Ms": 220.73,
+          "p95Ms": 222.32,
+          "p99Ms": 222.96,
+          "minMs": 218.33,
+          "maxMs": 224.16
+        },
+        "C=8": {
+          "count": 120,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 5.92,
+          "opsPerSec": 20.3,
+          "mbPerSec": 5.08,
+          "p50Ms": 390.1,
+          "p95Ms": 408.43,
+          "p99Ms": 411.21,
+          "minMs": 343.11,
+          "maxMs": 429.58
+        }
+      },
+      "w4_hotFullClone": {
+        "C=1": {
+          "count": 188,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.51,
+          "opsPerSec": 41.7,
+          "mbPerSec": 61.69,
+          "p50Ms": 23.88,
+          "p95Ms": 24.87,
+          "p99Ms": 26.28,
+          "minMs": 23.14,
+          "maxMs": 27.29,
+          "cacheHits": 0,
+          "coldMissMs": 24.26
+        },
+        "C=16": {
+          "count": 730,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.55,
+          "opsPerSec": 160.5,
+          "mbPerSec": 237.59,
+          "p50Ms": 88.43,
+          "p95Ms": 176.96,
+          "p99Ms": 216.61,
+          "minMs": 30.1,
+          "maxMs": 237.55,
+          "cacheHits": 0,
+          "coldMissMs": 24.26
+        }
+      },
+      "w5_incrementalFetch": {
+        "C=1": {
+          "count": 177,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.01,
+          "opsPerSec": 44.1,
+          "p50Ms": 22.61,
+          "p95Ms": 22.95,
+          "p99Ms": 24.92,
+          "minMs": 22.15,
+          "maxMs": 25.79
+        },
+        "C=16": {
+          "count": 697,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.06,
+          "opsPerSec": 171.6,
+          "p50Ms": 82.22,
+          "p95Ms": 183.26,
+          "p99Ms": 242.13,
+          "minMs": 28.24,
+          "maxMs": 267.6
+        }
+      },
+      "w6_gitCliMedianMs": {
+        "pushSmallMs": 333.1,
+        "cloneFullV2Ms": 123.5,
+        "cloneShallow1V2Ms": 115.4,
+        "fetchIncrementalV2Ms": 147.9
+      },
+      "w7_footprint": {
+        "rssMB": 233.5,
+        "diskMB": 53.7
+      }
+    },
+    "gitlabCe": {
+      "id": "gitlab",
+      "target": "gitlab-ce",
+      "version": "gitlab-ce 19.6.4",
+      "storageMode": "Omnibus (Gitaly + Rails/Puma + PostgreSQL + Redis, Colima arm64)",
+      "w1_singleRepoSmallPush": {
+        "C=1": {
+          "count": 29,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.54,
+          "opsPerSec": 6.4,
+          "p50Ms": 139.68,
+          "p95Ms": 252.67,
+          "p99Ms": 276.26,
+          "minMs": 115.52,
+          "maxMs": 285.92
+        },
+        "C=8": {
+          "count": 83,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.7,
+          "opsPerSec": 17.7,
+          "p50Ms": 421.15,
+          "p95Ms": 680.78,
+          "p99Ms": 803.39,
+          "minMs": 279.54,
+          "maxMs": 803.95
+        },
+        "C=32": {
+          "count": 100,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 5.43,
+          "opsPerSec": 18.4,
+          "p50Ms": 1541.64,
+          "p95Ms": 2131.65,
+          "p99Ms": 2230.97,
+          "minMs": 939.25,
+          "maxMs": 2271.88
+        }
+      },
+      "w2_multiRepoFleet16SmallPush": {
+        "count": 64,
+        "errors": 0,
+        "errorRatePct": 0,
+        "durationSec": 5.19,
+        "opsPerSec": 12.3,
+        "p50Ms": 1251.89,
+        "p95Ms": 1688.11,
+        "p99Ms": 1713.34,
+        "minMs": 756.81,
+        "maxMs": 1874.64
+      },
+      "w3_largePush256KB": {
+        "C=1": {
+          "count": 40,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 7.16,
+          "opsPerSec": 5.6,
+          "mbPerSec": 1.4,
+          "p50Ms": 172.02,
+          "p95Ms": 217.17,
+          "p99Ms": 229.83,
+          "minMs": 137.13,
+          "maxMs": 287.71
+        },
+        "C=8": {
+          "count": 120,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 8.72,
+          "opsPerSec": 13.8,
+          "mbPerSec": 3.45,
+          "p50Ms": 569.85,
+          "p95Ms": 731.73,
+          "p99Ms": 757.76,
+          "minMs": 255.58,
+          "maxMs": 786.12
+        }
+      },
+      "w4_hotFullClone": {
+        "C=1": {
+          "count": 94,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.51,
+          "opsPerSec": 20.8,
+          "mbPerSec": 30.86,
+          "p50Ms": 42.21,
+          "p95Ms": 72.41,
+          "p99Ms": 114.37,
+          "minMs": 35.78,
+          "maxMs": 130.42,
+          "cacheHits": 0,
+          "coldMissMs": 73.42
+        },
+        "C=16": {
+          "count": 286,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.65,
+          "opsPerSec": 61.5,
+          "mbPerSec": 90.99,
+          "p50Ms": 245.76,
+          "p95Ms": 383.62,
+          "p99Ms": 481.95,
+          "minMs": 61.86,
+          "maxMs": 656.31,
+          "cacheHits": 0,
+          "coldMissMs": 73.42
+        }
+      },
+      "w5_incrementalFetch": {
+        "C=1": {
+          "count": 98,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.05,
+          "opsPerSec": 24.2,
+          "p50Ms": 37.07,
+          "p95Ms": 61.77,
+          "p99Ms": 121.48,
+          "minMs": 29.01,
+          "maxMs": 150.03
+        },
+        "C=16": {
+          "count": 292,
+          "errors": 0,
+          "errorRatePct": 0,
+          "durationSec": 4.15,
+          "opsPerSec": 70.4,
+          "p50Ms": 214.44,
+          "p95Ms": 340.63,
+          "p99Ms": 395.46,
+          "minMs": 100.25,
+          "maxMs": 440.45
+        }
+      },
+      "w6_gitCliMedianMs": {
+        "pushSmallMs": 268.4,
+        "cloneFullV2Ms": 169.5,
+        "cloneShallow1V2Ms": 190.7,
+        "fetchIncrementalV2Ms": 169.7
+      },
+      "w7_footprint": {
+        "rssMB": 4524,
+        "diskMB": 45.93
+      }
+    }
+  }
+}
