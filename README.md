@@ -1,16 +1,21 @@
 # Git for Agents
 
-**A high-throughput, self-hosted Git server for AI coding agents.** Create a remote for each sandbox on its first push.
+**High-throughput Git infrastructure for AI coding agents.** Self-host a Git server that creates one repo per task on the first push. Resume in a fresh sandbox with `git clone`.
 
 [Website](https://buttercannfly.github.io/git-for-agents/) · [简体中文](README.zh-CN.md) · [Quickstart](#try-it-locally) · [Benchmarks](docs/benchmarks/README.md) · [Deploy](docs/deployment.md)
 
+## 95.1 pushes/s · 97.5% fewer S3 PUTs
+
+Two local benchmarks on an Apple M4, each with 16 clients pushing to 16 separate repos.
+
+[![Two local benchmarks. Git for Agents handled 95.1 pushes/s vs. 18.4 for the Artifacts simulator. Batching cut S3 PUTs from 640 to 16 in a separate test.](docs/benchmarks/local-results.svg)](docs/benchmarks/README.md)
+
+- [**Push throughput**](docs/benchmarks/README.md#cloudflare-artifacts-local-simulator) · We timed 1,280 complete `git push` commands per backend. Our Node.js server used simulated S3 without an auth gateway. The [Cloudflare Artifacts local simulator](https://developers.cloudflare.com/artifacts/guides/local-development/) handled **18.4 pushes/s** with repo tokens. We did not test hosted Artifacts.
+- [**S3 PUT requests**](docs/benchmarks/README.md#isolating-the-cost-of-a-put) · We replayed 640 small pushes on Git for Agents. Uploading each pack immediately took 640 PUTs. Storing small packs in SQLite and uploading in batches took **16 PUTs**.
+
+[What a small Git push waits for](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/) explains both experiments and what happens when each object write takes an extra 100 ms.
+
 ## Git for Agents vs. Cloudflare Artifacts
-
-**Local development** · 16 Git clients pushed the same one-line edits to 16 separate repositories. We timed [1,280 complete `git push` commands per backend](docs/benchmarks/README.md#cloudflare-artifacts-local-simulator).
-
-[![Local git push throughput. Git for Agents on Node.js completed 95.1 pushes/s. The Cloudflare Artifacts local simulator completed 18.4 pushes/s.](docs/benchmarks/artifacts-local.svg)](docs/benchmarks/README.md#cloudflare-artifacts-local-simulator)
-
-On the same Apple M4, Git for Agents handled **95.1 pushes/s** with a local S3 test server and no auth gateway. The [Wrangler simulator](https://developers.cloudflare.com/artifacts/guides/local-development/) handled **18.4 pushes/s** with repo tokens. We did not benchmark the hosted Artifacts service. [What a small Git push waits for →](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/)
 
 | Deployment | Git for Agents | Cloudflare Artifacts |
 | :-- | :-- | :-- |

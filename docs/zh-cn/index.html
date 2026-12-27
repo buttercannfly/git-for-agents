@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Git for Agents · 面向 AI 编程智能体的自托管 Git 服务器</title>
-<meta name="description" content="每个 Agent 任务一个仓库，首次 git push 自动建仓。沙箱回收后，从新环境克隆同一仓库即可接着开发。支持 Node.js、SQLite 和 S3，也能部署到 Cloudflare Workers 与 R2。">
+<meta name="description" content="面向 AI 编程智能体的高吞吐自托管 Git 服务器，首次推送自动建仓。两项 Node.js 本机实测中，16 个仓库合计每秒完成 95.1 次推送，批量上传比逐包上传减少 97.5% 的 S3 PUT 请求。">
 <link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/zh-cn/">
 <link rel="alternate" hreflang="en" href="https://buttercannfly.github.io/git-for-agents/">
 <link rel="alternate" hreflang="zh-CN" href="https://buttercannfly.github.io/git-for-agents/zh-cn/">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="Git for Agents · 面向 AI 编程智能体的自托管 Git 服务器">
-<meta property="og:description" content="每个 Agent 任务一个仓库，首次 git push 自动建仓。沙箱回收后，从新环境克隆同一仓库即可接着开发。支持 Node.js、SQLite 和 S3，也能部署到 Cloudflare Workers 与 R2。">
+<meta property="og:description" content="面向 AI 编程智能体的高吞吐自托管 Git 服务器，首次推送自动建仓。两项 Node.js 本机实测中，16 个仓库合计每秒完成 95.1 次推送，批量上传比逐包上传减少 97.5% 的 S3 PUT 请求。">
 <meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/zh-cn/">
 <meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
 <meta property="og:image:width" content="1280">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Git for Agents · Self-hosted Git for coding agents">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Git for Agents · 面向 AI 编程智能体的自托管 Git 服务器">
-<meta name="twitter:description" content="每个 Agent 任务一个仓库，首次 git push 自动建仓。沙箱回收后，从新环境克隆同一仓库即可接着开发。支持 Node.js、SQLite 和 S3，也能部署到 Cloudflare Workers 与 R2。">
+<meta name="twitter:description" content="面向 AI 编程智能体的高吞吐自托管 Git 服务器，首次推送自动建仓。两项 Node.js 本机实测中，16 个仓库合计每秒完成 95.1 次推送，批量上传比逐包上传减少 97.5% 的 S3 PUT 请求。">
 <meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
 <script type="application/ld+json">
 {
@@ -32,7 +32,7 @@
   "@type": "SoftwareSourceCode",
   "name": "Git for Agents",
   "url": "https://buttercannfly.github.io/git-for-agents/zh-cn/",
-  "description": "每个 Agent 任务一个仓库，首次 git push 自动建仓。沙箱回收后，从新环境克隆同一仓库即可接着开发。支持 Node.js、SQLite 和 S3，也能部署到 Cloudflare Workers 与 R2。",
+  "description": "面向 AI 编程智能体的高吞吐自托管 Git 服务器，首次推送自动建仓。两项 Node.js 本机实测中，16 个仓库合计每秒完成 95.1 次推送，批量上传比逐包上传减少 97.5% 的 S3 PUT 请求。",
   "inLanguage": "zh-CN",
   "image": "https://buttercannfly.github.io/git-for-agents/assets/social.png",
   "programmingLanguage": "TypeScript",
@@ -57,11 +57,15 @@
 <main class="wrap">
 <section class="hero">
 <div class="intro">
-<div class="eyebrow">自主部署 · Git Smart HTTP</div>
-<h1>给编程智能体的<span>Git 服务器</span></h1>
-<p>每个任务一个仓库，首次推送自动建仓。沙箱回收后，下一个 Agent 克隆同一地址，就能从上次推送的提交继续开发。</p>
+<div class="eyebrow">自托管 · Git Smart HTTP</div>
+<h1>面向 AI 智能体的<span>高吞吐 Git 服务器</span></h1>
+<p>每个任务一个仓库，首次推送自动建仓。沙箱回收后，克隆同一地址，就能从上次推送的提交继续开发。</p>
+<div class="hero-stats" role="group" aria-label="两项 Node.js 本机实测">
+<div class="caption">Node.js 两项本机实测 · 16 个仓库</div>
+<a href="#compare"><strong>95.1</strong><span>次推送/秒 <i aria-hidden="true">↘</i></span><small>16 个客户端并发推送</small></a>
+<a href="#storage"><strong>97.5%</strong><span>S3 PUT 请求降幅 <i aria-hidden="true">↘</i></span><small>批量上传，640 → 16 次</small></a>
+</div>
 <div class="actions"><a class="btn" href="#quickstart">本地试用 <span aria-hidden="true">↓</span></a><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.zh-CN.md">部署指南 ↗</a></div>
-<a href="#compare" class="benchmark-link"><span>本机实测</span> <strong>16 个仓库合计每秒完成 95.1 次推送<span aria-hidden="true">&nbsp; ↓</span></strong></a>
 </div>
 <figure class="terminal" aria-label="两个沙箱交接同一次提交">
 <div class="window"><i aria-hidden="true"></i><span>task-42.git</span><span class="branch"><svg aria-hidden="true" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="12" cy="4" r="2"/><path d="M4 6v6m8-6c0 6-8 2-8 6"/></svg>main</span></div>
@@ -73,7 +77,7 @@
 </figure>
 </section>
 <section class="split" id="compare">
-<div><div class="label">本机 Git 压测</div>
+<div><div class="label">本机实测 01 · 推送吞吐量</div>
 <h2>与 Cloudflare Artifacts 对比</h2>
 <p>在同一台 Apple M4 上，每个后端各执行 1,280 次推送。Node.js 版使用模拟 S3，未接入鉴权网关。Wrangler 模拟器使用仓库令牌。此次未测 Artifacts 云端性能。</p>
 <p><a href="../cloudflare-artifacts-alternative/">比较部署方式、限制和实测数据（英文） →</a></p>
@@ -87,6 +91,21 @@
 <div class="scale secondary" aria-hidden="true"><span style="width:19.35%"></span></div>
 
 <figcaption>每秒完成的 git push 次数 · 本机 16 个仓库</figcaption>
+</figure>
+</section>
+<section class="split" id="storage">
+<div><div class="label">本机实测 02 · 对象存储</div>
+<h2>640 次小推送，16 次 S3 PUT</h2>
+<p>我们在 Git for Agents 上重放了同一组 640 次单行改动。逐包上传需要 640 次 PUT。先把小包写入 SQLite，再批量上传，只需 16 次，<strong>S3 PUT 请求减少了 97.5%</strong>。</p>
+<p class="meta">这项独立测试使用本地模拟 S3，未计入预热和克隆缓存的写入。SQLite 需要保存在持久化磁盘上。</p>
+<p><a href="../engineering/git-push-throughput/#what-happens-on-push-33">查看 Git 包合并过程（英文） →</a></p>
+</div>
+<figure class="chart">
+<dl class="meter"><dt>小包写入 SQLite 后批量上传</dt><dd>16</dd></dl>
+<div class="scale" aria-hidden="true"><span style="width:2.5%"></span></div>
+<dl class="meter"><dt>每个包立即上传</dt><dd>640</dd></dl>
+<div class="scale secondary" aria-hidden="true"><span style="width:100%"></span></div>
+<figcaption>640 次小推送产生的 S3 PUT 请求数 · <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.zh-CN.md#小包批量上传">复现实验</a></figcaption>
 </figure>
 </section>
 <section class="split" id="quickstart">

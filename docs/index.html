@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Self-hosted Git server for AI coding agents | Git for Agents</title>
-<meta name="description" content="Give every coding agent its own Git remote on first push. Resume work in a fresh sandbox. Self-host on Node.js with SQLite and S3 or on Cloudflare Workers with R2.">
+<meta name="description" content="Self-host Git for AI coding agents. Two local Node.js tests measured 95.1 pushes/s across 16 repos and 97.5% fewer S3 PUTs with batching than with immediate uploads.">
 <link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/">
 <link rel="alternate" hreflang="en" href="https://buttercannfly.github.io/git-for-agents/">
 <link rel="alternate" hreflang="zh-CN" href="https://buttercannfly.github.io/git-for-agents/zh-cn/">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Self-hosted Git server for AI coding agents | Git for Agents">
-<meta property="og:description" content="Give every coding agent its own Git remote on first push. Resume work in a fresh sandbox. Self-host on Node.js with SQLite and S3 or on Cloudflare Workers with R2.">
+<meta property="og:description" content="Self-host Git for AI coding agents. Two local Node.js tests measured 95.1 pushes/s across 16 repos and 97.5% fewer S3 PUTs with batching than with immediate uploads.">
 <meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/">
 <meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
 <meta property="og:image:width" content="1280">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Git for Agents · Self-hosted Git for coding agents">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Self-hosted Git server for AI coding agents | Git for Agents">
-<meta name="twitter:description" content="Give every coding agent its own Git remote on first push. Resume work in a fresh sandbox. Self-host on Node.js with SQLite and S3 or on Cloudflare Workers with R2.">
+<meta name="twitter:description" content="Self-host Git for AI coding agents. Two local Node.js tests measured 95.1 pushes/s across 16 repos and 97.5% fewer S3 PUTs with batching than with immediate uploads.">
 <meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
 <script type="application/ld+json">
 {
@@ -32,7 +32,7 @@
   "@type": "SoftwareSourceCode",
   "name": "Git for Agents",
   "url": "https://buttercannfly.github.io/git-for-agents/",
-  "description": "Give every coding agent its own Git remote on first push. Resume work in a fresh sandbox. Self-host on Node.js with SQLite and S3 or on Cloudflare Workers with R2.",
+  "description": "Self-host Git for AI coding agents. Two local Node.js tests measured 95.1 pushes/s across 16 repos and 97.5% fewer S3 PUTs with batching than with immediate uploads.",
   "inLanguage": "en",
   "image": "https://buttercannfly.github.io/git-for-agents/assets/social.png",
   "programmingLanguage": "TypeScript",
@@ -58,10 +58,14 @@
 <section class="hero">
 <div class="intro">
 <div class="eyebrow">Self-hosted · Git Smart HTTP</div>
-<h1>A Git server for <span>coding agents.</span></h1>
-<p>Give each task its own remote on the first push. When the sandbox expires, the next agent can clone the same URL and continue from the last commit.</p>
+<h1>High-throughput <span>Git for AI agents.</span></h1>
+<p>The first push creates a repo for each task. Clone the same URL in a fresh sandbox to resume from the last push.</p>
+<div class="hero-stats" role="group" aria-label="Two local Node.js benchmarks">
+<div class="caption">Two local Node.js tests · 16 repos</div>
+<a href="#compare"><strong>95.1</strong><span>Git pushes/s <i aria-hidden="true">↘</i></span><small>16 clients in parallel</small></a>
+<a href="#storage"><strong>97.5%</strong><span>fewer S3 PUTs <i aria-hidden="true">↘</i></span><small>640 → 16 via batching</small></a>
+</div>
 <div class="actions"><a class="btn" href="#quickstart">Try it locally <span aria-hidden="true">↓</span></a><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.md">Deployment guide ↗</a></div>
-<a href="#compare" class="benchmark-link"><span>Local benchmark</span> <strong>95.1 pushes/s across 16 repos<span aria-hidden="true">&nbsp; ↓</span></strong></a>
 </div>
 <figure class="terminal" aria-label="Example of a pushed commit restored in a second sandbox">
 <div class="window"><i aria-hidden="true"></i><span>task-42.git</span><span class="branch"><svg aria-hidden="true" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="12" cy="4" r="2"/><path d="M4 6v6m8-6c0 6-8 2-8 6"/></svg>main</span></div>
@@ -73,7 +77,7 @@
 </figure>
 </section>
 <section class="split" id="compare">
-<div><div class="label">Local Git benchmark</div>
+<div><div class="label">Local test 01 · Throughput</div>
 <h2>Git for Agents vs. Cloudflare Artifacts</h2>
 <p>We timed 1,280 pushes per backend on an Apple M4. The Node.js server used a test S3 service without an auth gateway. The Wrangler simulator used repo tokens. Hosted Artifacts was outside this test.</p>
 <p><a href="./cloudflare-artifacts-alternative/">Compare deployment, limits and results →</a></p>
@@ -87,6 +91,21 @@
 <div class="scale secondary" aria-hidden="true"><span style="width:19.35%"></span></div>
 
 <figcaption>Completed git push commands per second · 16 local repos</figcaption>
+</figure>
+</section>
+<section class="split" id="storage">
+<div><div class="label">Local test 02 · Object storage</div>
+<h2>640 small pushes, 16 S3 PUTs</h2>
+<p>We replayed 640 one-line edits on Git for Agents. Uploading each pack immediately took 640 PUTs. Storing small packs in SQLite and uploading them in batches took 16. That’s a <strong>97.5% reduction in PUT requests</strong>.</p>
+<p class="meta">This separate test used a local S3 simulator. The count excludes warmups and clone cache writes. Keep SQLite on persistent storage.</p>
+<p><a href="./engineering/git-push-throughput/#what-happens-on-push-33">See how Git packs get batched →</a></p>
+</div>
+<figure class="chart">
+<dl class="meter"><dt>Batch small packs in SQLite</dt><dd>16</dd></dl>
+<div class="scale" aria-hidden="true"><span style="width:2.5%"></span></div>
+<dl class="meter"><dt>Upload every pack immediately</dt><dd>640</dd></dl>
+<div class="scale secondary" aria-hidden="true"><span style="width:100%"></span></div>
+<figcaption>S3 PUT requests per 640 small pushes · <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md#isolating-the-cost-of-a-put">Reproduce the test</a></figcaption>
 </figure>
 </section>
 <section class="split" id="quickstart">

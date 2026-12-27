@@ -11,9 +11,9 @@
 | Git for Agents · Node.js | 93.0 | 97.3 | **95.1** | 153 ms | 228 ms |
 | Cloudflare Artifacts · Wrangler 模拟器 | 18.2 | 18.6 | **18.4** | 853 ms | 1,015 ms |
 
-[第一次记录](artifacts-1.json) · [第二次记录](artifacts-2.json) · [Git 客户端](fleet.mjs) · [本地绑定](../../cf-worker/bench/artifacts-local.mjs) · [统计脚本](summarize.mjs)
+![16 个客户端的本机 Git 推送吞吐量](artifacts-local.zh-CN.svg)
 
-[英文技术文章](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/)对比了两个本地服务的推送流程。我们还单独在 Git for Agents 上[测试了小包内联和每次 PUT 增加 100 毫秒延迟的影响](README.md#isolating-the-cost-of-a-put)。可用 `node docs/benchmarks/summarize-inline.mjs` 复算[原始数据](inline-packs.json)。
+[第一次记录](artifacts-1.json) · [第二次记录](artifacts-2.json) · [Git 客户端](fleet.mjs) · [本地绑定](../../cf-worker/bench/artifacts-local.mjs) · [统计脚本](summarize.mjs)
 
 每次测试都在两个后端各建 16 个新仓库。每个客户端先推送两次预热，再进行四轮测试，每轮推送 10 个预先准备好的一行改动。同一个客户端向两边推送的提交序列完全一致。两个后端轮流先测。计时覆盖完整的 `git push` 命令，建仓、签发令牌、创建提交和校验都在计时之外。
 
@@ -37,6 +37,16 @@ node --no-warnings docs/benchmarks/fleet.mjs --artifacts > "$results/first.json"
 node --no-warnings docs/benchmarks/fleet.mjs --artifacts > "$results/second.json"
 node docs/benchmarks/summarize.mjs "$results/first.json" "$results/second.json"
 ```
+
+### 小包批量上传
+
+在 Git for Agents 的独立[存储实验](inline-packs.mjs)中，16 个仓库各接收 40 次计时推送，每次只改一行。把内联阈值设为 0 时，640 次小推送触发 640 次 PUT。使用默认的 64 KiB 阈值，先写 SQLite 再批量上传，只触发 16 次 PUT，**请求减少 97.5%**。两种配置都使用本地模拟 S3。统计包含自动上传，不含预热和克隆缓存的写入。
+
+每种配置分别测试 0 和 100 毫秒的额外写入延迟，各跑两轮。两种延迟下的请求数相同。每轮结束后，默认配置下每个仓库仍有 9 个小包保存在 SQLite 中。百分比仅指这组实验的 PUT 请求数。
+
+[原始数据](inline-packs.json) · [英文架构文章](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/) · [重新运行实验](README.md#isolating-the-cost-of-a-put)
+
+在项目根目录执行 `node docs/benchmarks/summarize-inline.mjs` 即可复算。
 
 ### 如何看待托管版的性能
 

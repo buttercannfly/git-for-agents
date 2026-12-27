@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif" font-size="21">
+  <title id="title">Two local tests · Node.js · 16 repositories</title>
+  <desc id="desc">Git for Agents handled 95.1 pushes/s vs. 18.4 on the Wrangler local Artifacts simulator. In a separate Git for Agents test, batching cut S3 PUTs from 640 to 16.</desc>
+  <rect width="800" height="200" rx="14" fill="#0b2b26"/>
+  <path d="M400 24V176" stroke="#365852"/>
+  <g transform="translate(28 0)">
+    <text y="35" fill="#a2ebd2" font-size="17" letter-spacing="1.1" font-weight="600">PUSHES PER SECOND</text>
+    <text y="78" fill="#e6f5f0">Git for Agents</text>
+    <text y="78" x="344" text-anchor="end" fill="#77edc0" font-weight="700">95.1</text>
+    <rect y="90" width="344" height="12" rx="4" fill="#284a45"/>
+    <rect y="90" width="344" height="12" rx="4" fill="#77edc0"/>
+    <text y="147" font-size="19" fill="#e6f5f0">Cloudflare Artifacts (local)</text>
+    <text y="147" x="344" text-anchor="end" fill="#98b5bc" font-weight="700">18.4</text>
+    <rect y="159" width="344" height="12" rx="4" fill="#284a45"/>
+    <rect y="159" width="66.56" height="12" rx="4" fill="#98b5bc"/>
+  </g>
+  <g transform="translate(428 0)">
+    <text y="35" fill="#a2ebd2" font-size="17" letter-spacing="1.1" font-weight="600">S3 PUTs FOR 640 PUSHES</text>
+    <text y="78" fill="#e6f5f0">Batched uploads</text>
+    <text y="78" x="344" text-anchor="end" fill="#77edc0" font-weight="700">16</text>
+    <rect y="90" width="344" height="12" rx="4" fill="#284a45"/>
+    <rect y="90" width="8.6" height="12" rx="4" fill="#77edc0"/>
+    <text y="147" fill="#e6f5f0">One upload per pack</text>
+    <text y="147" x="344" text-anchor="end" fill="#98b5bc" font-weight="700">640</text>
+    <rect y="159" width="344" height="12" rx="4" fill="#284a45"/>
+    <rect y="159" width="344" height="12" rx="4" fill="#98b5bc"/>
+  </g>
+</svg>

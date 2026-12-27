@@ -11,6 +11,8 @@
 | Git for Agents · Node.js | 93.0 | 97.3 | **95.1** | 153 ms | 228 ms |
 | Cloudflare Artifacts · Wrangler simulator | 18.2 | 18.6 | **18.4** | 853 ms | 1,015 ms |
 
+![Local Git push throughput with 16 clients](artifacts-local.svg)
+
 [Run 1](artifacts-1.json) · [Run 2](artifacts-2.json) · [Git clients](fleet.mjs) · [Local binding](../../cf-worker/bench/artifacts-local.mjs) · [Calculation](summarize.mjs)
 
 Each run started with 16 new repos per backend. Each client pushed two warmups, then ten prebuilt one-line commits per round for four rounds. The same client pushed the same commit sequence to both backends. The backends alternated going first. We timed the entire `git push` command. Provisioning, token issuance, commit creation and verification were outside the timer.
@@ -39,6 +41,8 @@ node docs/benchmarks/summarize.mjs "$results/first.json" "$results/second.json"
 ### Isolating the cost of a PUT
 
 [What a small Git push waits for](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/) follows the push through both servers. A separate [storage experiment](inline-packs.mjs) replays the same commits on Git for Agents alone with the default inline threshold or a zero-byte threshold. Both modes run with 0 or 100 ms of extra delay per PUT. Each combination runs twice, reversing the order on the second pass. Compare results within this experiment only. The driver and the Node server share a process and Wrangler is absent.
+
+For 16 repos × 40 timed one-line edits, immediate uploads made 640 PUTs to the embedded S3 test server. With the default 64 KiB inline threshold, SQLite batching made 16 PUTs, **97.5% fewer**. Both trials at each delay gave the same counts. We counted completed automatic uploads, excluded warmup and clone-cache writes, and left nine inline packs per repo in SQLite. The percentage applies to PUT requests in this workload.
 
 [Raw counters and timings](inline-packs.json) · [Calculation](summarize-inline.mjs). The first command checks the report. The remaining commands run eight fresh local trials after `pnpm build`.
 

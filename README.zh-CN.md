@@ -1,16 +1,21 @@
 # Git for Agents
 
-**面向 AI 编程智能体的高吞吐、自托管 Git 服务器。** 每个任务一个独立仓库，第一次 `git push` 自动建仓。
+**面向 AI 编程智能体的高吞吐、自托管 Git 服务器。** 每个任务一个仓库，首次推送自动建仓。换个沙箱，执行 `git clone` 就能从上次推送的提交继续开发。
 
 [中文网站](https://buttercannfly.github.io/git-for-agents/zh-cn/) · [English](README.md) · [本地试用](#本地试用) · [性能对比](docs/benchmarks/README.zh-CN.md) · [部署指南](docs/deployment.zh-CN.md)
 
+## 95.1 次推送/秒 · S3 PUT 减少 97.5%
+
+同一台 Apple M4 上的两项本机测试，16 个客户端各写一个仓库。
+
+[![两项本机实测。Git for Agents 每秒完成 95.1 次推送，Artifacts 本地模拟器为 18.4 次。另一项实验中，批量上传将 S3 PUT 从 640 次降至 16 次。](docs/benchmarks/local-results.zh-CN.svg)](docs/benchmarks/README.zh-CN.md)
+
+- [**推送吞吐量**](docs/benchmarks/README.zh-CN.md#cloudflare-artifacts-本地模拟器) · 每个后端各计时 1,280 次完整的 `git push`。Node.js 版使用模拟 S3，未接入鉴权网关。[Cloudflare Artifacts 本地模拟器](https://developers.cloudflare.com/artifacts/guides/local-development/)使用仓库令牌，每秒完成 18.4 次。此次未测 Artifacts 云端性能。
+- [**S3 PUT 请求数**](docs/benchmarks/README.zh-CN.md#小包批量上传) · 在 Git for Agents 上重放同样的 640 次小推送。逐包上传需要 640 次 PUT，先把小包写入 SQLite 再批量上传只需 **16 次 PUT**。
+
+[阅读英文技术文章](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/)，了解每次对象写入多等 100 毫秒时，推送速度会怎样变化。
+
 ## Git for Agents 与 Cloudflare Artifacts 对比
-
-**本地开发环境实测**　16 个 Git 客户端各写一个仓库，两边推送完全相同的单行改动。每个后端各计时 [1,280 次完整的 `git push`](docs/benchmarks/README.zh-CN.md#cloudflare-artifacts-本地模拟器)。
-
-[![本机 Git 推送吞吐量。Git for Agents 的 Node.js 版每秒完成 95.1 次推送，Cloudflare Artifacts 本地模拟器每秒完成 18.4 次。](docs/benchmarks/artifacts-local.zh-CN.svg)](docs/benchmarks/README.zh-CN.md#cloudflare-artifacts-本地模拟器)
-
-同一台 Apple M4 上，Git for Agents 的 Node 版使用模拟 S3，未启用鉴权，每秒完成 **95.1 次推送**。[Wrangler 本地模拟器](https://developers.cloudflare.com/artifacts/guides/local-development/)使用仓库令牌，每秒完成 **18.4 次推送**。本次未测 Artifacts 云端吞吐量。[一次小推送要等哪些操作完成？（英文）](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/)
 
 | 部署与使用 | Git for Agents | Cloudflare Artifacts |
 | :-- | :-- | :-- |
