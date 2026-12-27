@@ -74,6 +74,8 @@ Each repo starts with a 128 KiB binary asset. Every edit changes one line of HTM
 
 See the [Node write path](src/repo/repo-engine.ts), [Worker routing](cf-worker/src/index.ts) and [storage defaults](src/config.ts).
 
+What if the server dies during an upload? [We interrupted a background flush at three points](https://buttercannfly.github.io/git-for-agents/engineering/git-pack-recovery/) and verified all 34 commits after every restart with the original SQLite volume.
+
 ## When agents push at the same time
 
 Each repo serializes ref updates independently. If two agents start from the same commit and race to update `main`, the rejected client must fetch the new tip and reconcile its work. Give independent tasks their own repo IDs, or use different branches when agents share history.

@@ -99,6 +99,7 @@
 <p>We replayed 640 one-line edits on Git for Agents. Uploading each pack immediately took 640 PUTs. Storing small packs in SQLite and uploading them in batches took 16. That’s a <strong>97.5% reduction in PUT requests</strong>.</p>
 <p class="meta">This separate test used a local S3 simulator. The count excludes warmups and clone cache writes. Keep SQLite on persistent storage.</p>
 <p><a href="./engineering/git-push-throughput/#what-happens-on-push-33">See how Git packs get batched →</a></p>
+<p><a href="./engineering/git-pack-recovery/">What survives a crash during an upload? →</a></p>
 </div>
 <figure class="chart">
 <dl class="meter"><dt>Batch small packs in SQLite</dt><dd>16</dd></dl>

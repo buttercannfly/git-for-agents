@@ -99,6 +99,7 @@
 <p>我们在 Git for Agents 上重放了同一组 640 次单行改动。逐包上传需要 640 次 PUT。先把小包写入 SQLite，再批量上传，只需 16 次，<strong>S3 PUT 请求减少了 97.5%</strong>。</p>
 <p class="meta">这项独立测试使用本地模拟 S3，未计入预热和克隆缓存的写入。SQLite 需要保存在持久化磁盘上。</p>
 <p><a href="../engineering/git-push-throughput/#what-happens-on-push-33">查看 Git 包合并过程（英文） →</a></p>
+<p><a href="../engineering/git-pack-recovery/">上传中途进程崩溃，提交还在吗？（英文） →</a></p>
 </div>
 <figure class="chart">
 <dl class="meter"><dt>小包写入 SQLite 后批量上传</dt><dd>16</dd></dl>

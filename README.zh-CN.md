@@ -74,6 +74,8 @@ PASS  100/100 repos recovered, 600 matching commits, 100 clean fsck checks
 
 源码见 [Node 写入流程](src/repo/repo-engine.ts)、[Worker 路由](cf-worker/src/index.ts)和[存储参数](src/config.ts)。
 
+如果上传中途进程崩溃，已推送的提交还在吗？我们[在三个时点强制终止了服务器进程](https://buttercannfly.github.io/git-for-agents/engineering/git-pack-recovery/)。保留原 SQLite 卷重启后，每次都核对了全部 34 个提交。
+
 ## 多个 Agent 同时推送
 
 每个仓库独立串行更新引用。如果两个 Agent 从同一个提交出发，同时更新 `main`，后提交的一方需要先拉取最新内容再处理差异。独立任务可以各用一个仓库，共享历史的任务也可以分支协作。

@@ -166,6 +166,7 @@ node docs/benchmarks/summarize-inline.mjs</code></pre></div>
 <div class="codebox"><div class="terminal-top">sh</div><pre><code>results=$(mktemp -d)
 node --no-warnings docs/benchmarks/inline-packs.mjs &gt; &quot;$results/packs.json&quot;
 node docs/benchmarks/summarize-inline.mjs &quot;$results/packs.json&quot;</code></pre></div>
+<p>We also <a href="../git-pack-recovery/">killed the Git server during a background upload</a> and checked every commit after a restart.</p>
 <p class="next"><a href="../../cloudflare-artifacts-alternative/">Compare hosting and access controls →</a> &nbsp; · &nbsp; <a href="../../#quickstart">Try the sandbox demo</a></p>
 </article>
 </main>
