@@ -10,6 +10,7 @@
   "main": "dist/server.js",
   "scripts": {
     "build": "tsc",
+    "demo": "tsc && node --no-warnings dist/examples/handoff.js",
     "start": "node --no-warnings dist/server.js",
     "test:unit": "npm run build && node --no-warnings --test dist/tests/unit.test.js",
     "verify:formal": "npm run build && node --no-warnings dist/verify/run-all.js",
