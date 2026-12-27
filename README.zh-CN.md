@@ -1,16 +1,26 @@
 # Git for Agents
 
-**每个 Agent 任务一个 Git 仓库，第一次 `git push` 就能建仓。**
+**为 AI Agent 设计的高吞吐 Git 服务。** 每个任务一个独立仓库，第一次 `git push` 自动建仓。
 
-[English](README.md) · [本地试用](#本地试用) · [部署指南](docs/deployment.zh-CN.md) · [实测数据](#同样是-500-次推送)
+[English](README.md) · [本地试用](#本地试用) · [性能对比](docs/benchmarks/README.zh-CN.md) · [部署指南](docs/deployment.zh-CN.md)
 
-Git for Agents 是为编程沙箱和 AI 应用生成平台设计的自托管 Git 服务端。给任务分配一个新地址，例如 `/task-42.git`，就可以用标准 Git 推送代码。沙箱释放后，在新工作区克隆同一个地址，就能从上次推送的版本继续开发。
+16 个客户端分别向自己的仓库推送，每次提交只改一个文件。在 Apple M4 上关闭磁盘缓存后，Git for Agents 每秒处理约 **1,840 次小写入**。
+
+[![16 仓每秒成功的 receive-pack 请求数。Git for Agents 关闭磁盘缓存 1,839.7，Enroute 1,287.6，Git for Agents 开启磁盘缓存 1,048.3，Gitea 13.4，GitLab 12.3。](docs/benchmarks/throughput.zh-CN.svg)](docs/benchmarks/README.zh-CN.md)
+
+[这组 Smart HTTP 压测](docs/benchmarks/README.zh-CN.md#smart-http-小写入)连续发起请求 4.5 秒，统计成功的 `git-receive-pack` 请求数。各方案的鉴权和存储配置不同。换成[单仓 32 路并发](docs/benchmarks/README.zh-CN.md#smart-http-小写入)，Enroute 吞吐量最高。
+
+**端到端吞吐量**　16 个本地客户端向每个后端分别发起 [1,280 次完整的 `git push`](docs/benchmarks/README.zh-CN.md#端到端-git-push)。Git for Agents 每秒完成 **82.4 次**，通过 CGI 运行的原生 `git-http-backend` 每秒完成 **43.5 次**。
+
+## 每个任务一个仓库
+
+给沙箱分配一个地址，例如 `/task-42.git`，就能用标准 Git 推送代码，无需单独调用建仓 API。沙箱释放后，新沙箱克隆同一地址，就可以从上次推送的提交继续开发。
 
 ![沙箱 A 把提交 2d84bc8 推送到 task-42.git，沙箱 B 克隆后取回同一个提交。](docs/handoff.svg)
 
-服务端按需为每个仓库打开独立的 SQLite 数据库和写入队列。小包先留在 SQLite，攒够一批再上传。大包直接写入对象存储。在[本地实验](#同样是-500-次推送)里，**100 个仓库各推送 5 次小改动，编辑阶段新增的 S3 PUT 请求总数为 0**。
+每个仓库都有独立的 SQLite 数据库和写入队列。小包先留在 SQLite，攒够一批再上传。在[存储实验](#同样是-500-次推送)中，**100 个仓库各推送 5 次小改动，编辑阶段新增的 S3 PUT 请求总数为 0**。
 
-这套 TypeScript 服务端能跑在 **Cloudflare Workers + R2** 或 **Node.js + S3** 上。应用只需分配仓库 ID，服务端直接处理 Git Smart HTTP v1/v2，无需单独调用建仓 API。
+这套 TypeScript 服务端可以自托管在 **Node.js + S3** 或 **Cloudflare Workers + Durable Objects + R2** 上，两种部署方式都支持 Git Smart HTTP v1/v2。
 
 ## 本地试用
 

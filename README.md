@@ -1,16 +1,26 @@
 # Git for Agents
 
-**A Git remote for every agent task, created on first push.**
+**High-throughput Git storage for AI agents.** Each task gets its own remote on the first push.
 
-[简体中文](README.zh-CN.md) · [Try it locally](#try-it-locally) · [Deploy](docs/deployment.md) · [Benchmarks](#500-pushes-two-storage-patterns)
+[简体中文](README.zh-CN.md) · [Quickstart](#try-it-locally) · [Benchmarks](docs/benchmarks/README.md) · [Deploy](docs/deployment.md)
 
-Git for Agents is a self-hosted Git server for coding sandboxes and AI app builders. Push to a new URL like `/task-42.git` with standard Git. When the sandbox expires, clone the same URL to resume from the last pushed commit.
+Git for Agents accepted **1,840 small writes/s** across 16 repos on an Apple M4 with the disk cache off. Each client sent single-file commits to its own repo over Git Smart HTTP.
+
+[![Successful receive-pack requests per second across 16 repos. Git for Agents with disk cache off 1,839.7, Enroute 1,287.6, Git for Agents with disk cache on 1,048.3, Gitea 13.4, GitLab 12.3.](docs/benchmarks/throughput.svg)](docs/benchmarks/README.md)
+
+The [4.5-second test](docs/benchmarks/README.md#small-writes-over-smart-http) counted successful `git-receive-pack` requests. Authentication and storage varied by backend. Enroute led the [single-repo test](docs/benchmarks/README.md#small-writes-over-smart-http) with 32 concurrent writers.
+
+**End-to-end throughput.** We timed [1,280 full `git push` commands per backend](docs/benchmarks/README.md#end-to-end-git-push) with 16 local clients. Git for Agents completed **82.4 pushes/s** versus **43.5** for stock `git-http-backend` via CGI.
+
+## One remote per task
+
+Give a coding sandbox a URL like `/task-42.git`. The agent can push with standard Git without calling a repo creation API. When the sandbox expires, the next one can clone the same URL and pick up at the last pushed commit.
 
 ![Sandbox A pushes commit 2d84bc8 to task-42.git. Sandbox B clones it and gets the same commit.](docs/handoff.svg)
 
-Each repo gets its own SQLite database and write queue on demand. The server batches small pushes in SQLite and sends large packs straight to object storage. In our [local test](#500-pushes-two-storage-patterns), **500 small pushes across 100 repos triggered zero extra S3 PUTs** during editing.
+Each repository has its own SQLite database and write queue. Small pushes stay in SQLite until the server uploads a batch. In our [storage test](#500-pushes-two-storage-patterns), **500 small pushes across 100 repos triggered zero extra S3 PUTs**.
 
-Run the TypeScript server on **Cloudflare Workers + R2** or **Node.js + S3**. It speaks Git Smart HTTP v1/v2. Your app chooses a repo ID and can skip the usual create-repository API call.
+Self-host the TypeScript server on **Node.js + S3** or **Cloudflare Workers + Durable Objects + R2**. Both speak Git Smart HTTP v1/v2.
 
 ## Try it locally
 

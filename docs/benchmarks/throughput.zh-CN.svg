@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 258" width="800" height="258" role="img" aria-labelledby="title desc" font-family="Arial,Helvetica,PingFang SC,Microsoft YaHei,sans-serif" font-size="21">
+  <title id="title">16 个仓库，每仓 1 个客户端 · receive-pack 成功请求数 / 秒</title>
+  <desc id="desc">Git for Agents 关闭磁盘缓存 1,839.7，Enroute 0.4.2 dev 1,287.6，Git for Agents 开启磁盘缓存 1,048.3，Gitea CE 28.4.0 13.4，GitLab CE 19.6.4 12.3</desc>
+  <!-- receive-pack.json, w2_multiRepoFleet16SmallPush.opsPerSec. Linear scale, 333 px = 1839.7. -->
+  <style>
+    @media (max-width: 580px) {
+      .label, .heading { font-size: 27px }
+      .config { font-size: 22px; transform: translateX(35px) }
+      .value { font-size: 31px }
+      .unit { font-size: 23px }
+      .bar { transform: translateX(170px) scaleX(.68) }
+    }
+  </style>
+  <defs>
+    <linearGradient id="mint"><stop stop-color="#33b997"/><stop offset="1" stop-color="#78f6cb"/></linearGradient>
+  </defs>
+  <rect width="800" height="258" rx="14" fill="#0c1623"/>
+  <path d="M24 49h752" stroke="#2c4258"/>
+  <g fill="none" stroke="#70efc8" stroke-width="2.2">
+    <path d="M29 20v11m13-11c0 9-13 2-13 11"/>
+    <circle cx="29" cy="17" r="3.3"/><circle cx="29" cy="34" r="3.3"/><circle cx="42" cy="17" r="3.3"/>
+  </g>
+  <text class="heading" x="57" y="33" font-weight="600" fill="#eef5fb">16 个仓库，每仓 1 个客户端</text>
+  <text class="unit" x="776" y="32" text-anchor="end" font-size="18" fill="#bccee0">receive-pack 成功请求数 / 秒</text>
+  <g transform="translate(0 77)">
+    <text class="label" x="24" y="7" fill="#70efc8" font-weight="600">Git for Agents</text>
+    <text class="config" x="190" y="6" fill="#b1c5da" font-size="17">关闭磁盘缓存</text>
+    <rect class="bar" x="323" y="-7" width="333" height="14" rx="3" fill="#213246"/>
+    <rect class="bar" x="323" y="-7" width="333" height="14" rx="1.5" fill="url(#mint)"/>
+    <text class="value" x="776" y="8" text-anchor="end" fill="#70efc8" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="23" font-weight="600">1,839.7</text>
+  </g>
+  <g transform="translate(0 115)">
+    <text class="label" x="24" y="7" fill="#f0f6fc" font-weight="600">Enroute</text>
+    <text class="config" x="190" y="6" fill="#b1c5da" font-size="17">0.4.2 dev</text>
+    <rect class="bar" x="323" y="-7" width="333" height="14" rx="3" fill="#213246"/>
+    <rect class="bar" x="323" y="-7" width="233.066" height="14" rx="1.5" fill="#84b4e5"/>
+    <text class="value" x="776" y="8" text-anchor="end" fill="#f0f6fc" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="23" font-weight="600">1,287.6</text>
+  </g>
+  <g transform="translate(0 153)">
+    <text class="label" x="24" y="7" fill="#70d6bd" font-weight="600">Git for Agents</text>
+    <text class="config" x="190" y="6" fill="#b1c5da" font-size="17">开启磁盘缓存</text>
+    <rect class="bar" x="323" y="-7" width="333" height="14" rx="3" fill="#213246"/>
+    <rect class="bar" x="323" y="-7" width="189.75" height="14" rx="1.5" fill="#53b69e"/>
+    <text class="value" x="776" y="8" text-anchor="end" fill="#70d6bd" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="23" font-weight="600">1,048.3</text>
+  </g>
+  <g transform="translate(0 191)">
+    <text class="label" x="24" y="7" fill="#f0f6fc" font-weight="600">Gitea CE</text>
+    <text class="config" x="190" y="6" fill="#b1c5da" font-size="17">28.4.0</text>
+    <rect class="bar" x="323" y="-7" width="333" height="14" rx="3" fill="#213246"/>
+    <rect class="bar" x="323" y="-7" width="2.426" height="14" rx="1.5" fill="#84b4e5"/>
+    <text class="value" x="776" y="8" text-anchor="end" fill="#f0f6fc" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="23" font-weight="600">13.4</text>
+  </g>
+  <g transform="translate(0 229)">
+    <text class="label" x="24" y="7" fill="#f0f6fc" font-weight="600">GitLab CE</text>
+    <text class="config" x="190" y="6" fill="#b1c5da" font-size="17">19.6.4</text>
+    <rect class="bar" x="323" y="-7" width="333" height="14" rx="3" fill="#213246"/>
+    <rect class="bar" x="323" y="-7" width="2.226" height="14" rx="1.5" fill="#84b4e5"/>
+    <text class="value" x="776" y="8" text-anchor="end" fill="#f0f6fc" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="23" font-weight="600">12.3</text>
+  </g>
+</svg>

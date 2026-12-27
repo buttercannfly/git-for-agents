@@ -1,0 +1,311 @@
+{
+  "timestamp": "2026-12-16T07:42:05.101Z",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpus": 10,
+    "cpuModel": "Apple M4",
+    "totalMemGB": 16,
+    "nodeVersion": "v22.18.0"
+  },
+  "upstreamRepo": {
+    "source": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.tar.xz",
+    "release": "Linux 6.12 + 25 incremental kernel commits",
+    "branch": "master",
+    "inPackObjects": 90604,
+    "looseObjects": 0,
+    "packSizeMB": 256.05,
+    "commitCount": 26,
+    "treeAndBlobEntriesInHead": 91068,
+    "headOid": "16d55873c6730b3f4d3678b347aa986feefff04e",
+    "rootTreeOid": "cf6b8d8f88d9b30cb8d9543bdbdbccf3a7b6d488"
+  },
+  "targets": {
+    "durableGitPureS3": {
+      "id": "durable-pure-s3",
+      "name": "durable-git (Pure SQLite+S3)",
+      "version": "ts-node22-v1.0.0",
+      "storageMode": "SQLite WAL + VersityGW S3 (CACHE_DIR=none)",
+      "l1_initialBulkPush": {
+        "wallMs": 4485.6,
+        "mbPerSec": 57.08,
+        "rssMB": 1538.9,
+        "diskMB": 271.76,
+        "s3Puts": 1,
+        "objectsCount": 90604,
+        "commitsCount": 26,
+        "sqliteBytesPerObj": 209.8,
+        "breakdown": {
+          "sqliteMB": 18.13,
+          "s3BucketMB": 253.63,
+          "disposableCacheMB": 0,
+          "versitygwRssMB": 31.8
+        }
+      },
+      "l2_coldFullClone": {
+        "wallMs": 4702.7,
+        "mbPerSec": 54.45,
+        "treeVerified": true,
+        "cloneCacheMisses": 1,
+        "s3GetRanges": 1902,
+        "s3RangeKB": 325712.9
+      },
+      "l3_hotFullClone": {
+        "c1": {
+          "wallMs": 2209.7,
+          "mbPerSec": 115.88,
+          "treeVerified": true,
+          "cloneCacheHitsDelta": 1,
+          "gitReadQueriesDelta": 0
+        },
+        "c4": {
+          "wallMs": 2891.1,
+          "medianCloneMs": 2889.4,
+          "maxCloneMs": 2890.6,
+          "aggregateMbPerSec": 354.26,
+          "allTreesVerified": true,
+          "cloneCacheHitsDelta": 4
+        }
+      },
+      "l4_shallowAndDeepen": {
+        "shallow1Ms": 4014.6,
+        "shallowCount": 1,
+        "deepen20Ms": 239.2,
+        "deepenCount": 20
+      },
+      "l5_dailySmallPush": {
+        "sequential5": {
+          "medianMs": 68.8,
+          "maxMs": 76,
+          "opsPerSec": 14.15,
+          "s3PutsDelta": 0
+        },
+        "concurrent8Branches": {
+          "wallMs": 341.7,
+          "opsPerSec": 23.41,
+          "verifiedBranches": 8,
+          "s3PutsDelta": 0
+        }
+      },
+      "l6_incrementalFetch": {
+        "wallMs": 307.7,
+        "headVerified": true,
+        "s3GetRangesDelta": 3,
+        "s3RangeKBDelta": 4.1
+      },
+      "finalFootprint": {
+        "rssMB": 894.9,
+        "diskMB": 525.52,
+        "breakdown": {
+          "sqliteMB": 18.13,
+          "s3BucketMB": 507.39,
+          "disposableCacheMB": 0,
+          "versitygwRssMB": 46.9
+        }
+      }
+    },
+    "durableGitS3Cached": {
+      "id": "durable-s3-cache",
+      "name": "durable-git (SQLite+S3+Cache)",
+      "version": "ts-node22-v1.0.0",
+      "storageMode": "SQLite WAL + VersityGW S3 + Disposable LRU Cache",
+      "l1_initialBulkPush": {
+        "wallMs": 4684.6,
+        "mbPerSec": 54.66,
+        "rssMB": 1236.4,
+        "diskMB": 525.39,
+        "s3Puts": 1,
+        "objectsCount": 90604,
+        "commitsCount": 26,
+        "sqliteBytesPerObj": 209.8,
+        "breakdown": {
+          "sqliteMB": 18.13,
+          "s3BucketMB": 253.63,
+          "disposableCacheMB": 253.63,
+          "versitygwRssMB": 34.9
+        }
+      },
+      "l2_coldFullClone": {
+        "wallMs": 4029.7,
+        "mbPerSec": 63.54,
+        "treeVerified": true,
+        "cloneCacheMisses": 1,
+        "s3GetRanges": 0,
+        "s3RangeKB": 0
+      },
+      "l3_hotFullClone": {
+        "c1": {
+          "wallMs": 2240.1,
+          "mbPerSec": 114.3,
+          "treeVerified": true,
+          "cloneCacheHitsDelta": 1,
+          "gitReadQueriesDelta": 0
+        },
+        "c4": {
+          "wallMs": 2758.6,
+          "medianCloneMs": 2736.6,
+          "maxCloneMs": 2757.7,
+          "aggregateMbPerSec": 371.27,
+          "allTreesVerified": true,
+          "cloneCacheHitsDelta": 4
+        }
+      },
+      "l4_shallowAndDeepen": {
+        "shallow1Ms": 3644.9,
+        "shallowCount": 1,
+        "deepen20Ms": 209.7,
+        "deepenCount": 20
+      },
+      "l5_dailySmallPush": {
+        "sequential5": {
+          "medianMs": 69,
+          "maxMs": 74,
+          "opsPerSec": 14.27,
+          "s3PutsDelta": 0
+        },
+        "concurrent8Branches": {
+          "wallMs": 341.4,
+          "opsPerSec": 23.43,
+          "verifiedBranches": 8,
+          "s3PutsDelta": 0
+        }
+      },
+      "l6_incrementalFetch": {
+        "wallMs": 312.4,
+        "headVerified": true,
+        "s3GetRangesDelta": 0,
+        "s3RangeKBDelta": 0
+      },
+      "l7_cacheWipeRecovery": {
+        "postWipeCloneMs": 4315.3,
+        "postWipeTreeVerified": true,
+        "postWipeIncFetchMs": 165.8,
+        "postWipeFetchVerified": true
+      },
+      "finalFootprint": {
+        "rssMB": 1242.7,
+        "diskMB": 1032.92,
+        "breakdown": {
+          "sqliteMB": 18.13,
+          "s3BucketMB": 761.16,
+          "disposableCacheMB": 253.63,
+          "versitygwRssMB": 41.2
+        }
+      }
+    },
+    "enroute": {
+      "id": "enroute",
+      "name": "enroute",
+      "version": "enroute 0.4.2",
+      "storageMode": "enroute dev (Rust local ledger + layer store)",
+      "l1_initialBulkPush": {
+        "wallMs": 3019.5,
+        "mbPerSec": 84.8,
+        "rssMB": 1030.4,
+        "diskMB": 272.88
+      },
+      "l2_coldFullClone": {
+        "wallMs": 2277.6,
+        "mbPerSec": 112.42,
+        "treeVerified": true
+      },
+      "l3_hotFullClone": {
+        "c1": {
+          "wallMs": 2260.7,
+          "mbPerSec": 113.26,
+          "treeVerified": true
+        },
+        "c4": {
+          "wallMs": 2540.3,
+          "medianCloneMs": 2539.1,
+          "maxCloneMs": 2540.3,
+          "aggregateMbPerSec": 403.18,
+          "allTreesVerified": true
+        }
+      },
+      "l4_shallowAndDeepen": {
+        "shallow1Ms": 2409,
+        "shallowCount": 1,
+        "deepen20Ms": 3525.6,
+        "deepenCount": 20
+      },
+      "l5_dailySmallPush": {
+        "sequential5": {
+          "medianMs": 73.2,
+          "maxMs": 78.1,
+          "opsPerSec": 13.37
+        },
+        "concurrent8Branches": {
+          "wallMs": 351.7,
+          "opsPerSec": 22.75,
+          "verifiedBranches": 8
+        }
+      },
+      "l6_incrementalFetch": {
+        "wallMs": 102,
+        "headVerified": true
+      },
+      "finalFootprint": {
+        "rssMB": 1068.8,
+        "diskMB": 272.89
+      }
+    },
+    "giteaCe": {
+      "id": "gitea",
+      "name": "gitea",
+      "version": "gitea version 28.4.0 built with go1.27.4",
+      "storageMode": "Go + SQLite + bare git repositories",
+      "l1_initialBulkPush": {
+        "wallMs": 4945.4,
+        "mbPerSec": 51.78,
+        "rssMB": 167.2,
+        "diskMB": 263.13
+      },
+      "l2_coldFullClone": {
+        "wallMs": 2555.6,
+        "mbPerSec": 100.19,
+        "treeVerified": true
+      },
+      "l3_hotFullClone": {
+        "c1": {
+          "wallMs": 2518.3,
+          "mbPerSec": 101.67,
+          "treeVerified": true
+        },
+        "c4": {
+          "wallMs": 3760.4,
+          "medianCloneMs": 3759,
+          "maxCloneMs": 3760.4,
+          "aggregateMbPerSec": 272.37,
+          "allTreesVerified": true
+        }
+      },
+      "l4_shallowAndDeepen": {
+        "shallow1Ms": 2516.1,
+        "shallowCount": 1,
+        "deepen20Ms": 204.6,
+        "deepenCount": 20
+      },
+      "l5_dailySmallPush": {
+        "sequential5": {
+          "medianMs": 389.5,
+          "maxMs": 397.4,
+          "opsPerSec": 2.58
+        },
+        "concurrent8Branches": {
+          "wallMs": 1181.4,
+          "opsPerSec": 6.77,
+          "verifiedBranches": 8
+        }
+      },
+      "l6_incrementalFetch": {
+        "wallMs": 394.8,
+        "headVerified": true
+      },
+      "finalFootprint": {
+        "rssMB": 258,
+        "diskMB": 273.07
+      }
+    }
+  }
+}
