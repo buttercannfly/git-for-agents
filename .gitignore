@@ -5,6 +5,7 @@ dist/
 .dry-dist/
 *.sqlite*
 .DS_Store
+git-for-agents.zip
 durable-git.zip
 benchmark-report.json
 linux-kernel-report.json

@@ -2,15 +2,15 @@ import { execFile } from "node:child_process";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { DurableGitConfig } from "../config.js";
-import { startDurableGitServer } from "../http/gateway.js";
+import type { GitForAgentsConfig } from "../config.js";
+import { startGitForAgentsServer } from "../http/gateway.js";
 import { EmbeddedS3Server } from "../storage/embedded-s3-server.js";
 import type { S3ObjectStoreConfig } from "../storage/s3-object-store.js";
 
 const execFileAsync = promisify(execFile);
 
 export async function startTestS3Server(
-  overrides: Partial<DurableGitConfig> = {},
+  overrides: Partial<GitForAgentsConfig> = {},
 ) {
   const s3Srv = new EmbeddedS3Server("verify-bucket");
   const endpoint = await s3Srv.start();
@@ -21,7 +21,7 @@ export async function startTestS3Server(
     accessKeyId: "AKIAVERIFYTEST",
     secretAccessKey: "secretverifytest",
   };
-  const srv = await startDurableGitServer({
+  const srv = await startGitForAgentsServer({
     port: 0,
     ...overrides,
     s3,
@@ -99,7 +99,7 @@ export async function gitExec(
   }
 }
 
-export async function configureGitUser(dir: string, name = "Verifier", email = "verify@durable-git.local"): Promise<void> {
+export async function configureGitUser(dir: string, name = "Verifier", email = "verify@git-for-agents.local"): Promise<void> {
   await gitExec(["config", "user.name", name], { cwd: dir });
   await gitExec(["config", "user.email", email], { cwd: dir });
 }

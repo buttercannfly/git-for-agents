@@ -1,4 +1,4 @@
-export { createConfig, type DurableGitConfig } from "./config.js";
+export { createConfig, type GitForAgentsConfig, type DurableGitConfig } from "./config.js";
 export {
   MemoryObjectStore,
   ObjectNotFoundError,
@@ -18,4 +18,9 @@ export { RepoEngine, type FlushOutcome, type RepoStats, type SweepOutcome } from
 export { RepoResolver } from "./repo/repo-resolver.js";
 export { RepoWriteActor, type PushCommitOutcome, type RefsSnapshot, type RefUpdateResult } from "./repo/write-actor.js";
 export { SqlitePool } from "./repo/sqlite-pool.js";
-export { DurableGitGateway, startDurableGitServer } from "./http/gateway.js";
+export {
+  GitForAgentsGateway,
+  startGitForAgentsServer,
+  DurableGitGateway,
+  startDurableGitServer,
+} from "./http/gateway.js";

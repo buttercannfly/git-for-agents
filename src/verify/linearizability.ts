@@ -19,7 +19,7 @@ export interface LinearizabilityReport {
 }
 
 async function testSameBranchOccLinearizability(): Promise<{ round1: number; round2: number }> {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-lin-occ-"));
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-lin-occ-"));
   const server = await startTestS3Server({ port: 0, dataDir: path.join(tmpRoot, "data") });
   try {
     const repoUrl = `${server.baseUrl}/occ-race.git`;
@@ -82,7 +82,7 @@ async function testSameBranchOccLinearizability(): Promise<{ round1: number; rou
 }
 
 async function testMultiBranchGroupCommit(): Promise<{ maxBatch: number; totalPushes: number }> {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-lin-gc-"));
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-lin-gc-"));
   const server = await startTestS3Server({
     port: 0,
     dataDir: path.join(tmpRoot, "data"),
@@ -190,7 +190,7 @@ async function testMultiBranchGroupCommit(): Promise<{ maxBatch: number; totalPu
 }
 
 async function testConcurrentReadWriteFlushStorm(): Promise<{ readersOk: number; cloneCacheHits: number }> {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-storm-"));
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-storm-"));
   const server = await startTestS3Server({
     port: 0,
     dataDir: path.join(tmpRoot, "data"),
@@ -294,7 +294,7 @@ async function testConcurrentReadWriteFlushStorm(): Promise<{ readersOk: number;
 }
 
 async function testMultiRepoIsolationAndLruEviction(): Promise<{ evictions: number; repos: number }> {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-lru-"));
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-lru-"));
   const server = await startTestS3Server({
     port: 0,
     dataDir: path.join(tmpRoot, "data"),

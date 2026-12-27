@@ -1,6 +1,6 @@
---------------------------- MODULE DurableGit ---------------------------
+--------------------------- MODULE GitForAgents ---------------------------
 (*
-  Formal Specification of the Durable Git Single-Repo Engine
+  Formal Specification of the Git for Agents Single-Repo Engine
   (DO Actor + Ultra-Slim SQLite WAL + Direct Immutable ObjectStore)
 
   Models:

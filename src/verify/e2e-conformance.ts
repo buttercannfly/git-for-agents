@@ -5,7 +5,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { startDurableGitServer } from "../http/gateway.js";
+import { startGitForAgentsServer } from "../http/gateway.js";
 import { S3ObjectStore } from "../storage/s3-object-store.js";
 import { gitExec, initWorkRepo, startTestS3Server } from "./git-helper.js";
 import { checkRepoInvariants } from "./invariants.js";
@@ -127,7 +127,7 @@ async function withMockS3Server<T>(
 }
 
 export async function runPillar5Conformance(): Promise<ConformanceReport> {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-conf-"));
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-conf-"));
   let checksCount = 0;
   const mark = () => {
     checksCount++;
@@ -400,7 +400,7 @@ export async function runPillar5Conformance(): Promise<ConformanceReport> {
           accessKeyId: "AKIAIOSFODNN7EXAMPLE",
           secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
         });
-        const s3Srv = await startDurableGitServer(
+        const s3Srv = await startGitForAgentsServer(
           {
             port: 0,
             dataDir: path.join(tmpRoot, "s3-data"),

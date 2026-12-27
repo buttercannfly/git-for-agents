@@ -407,7 +407,7 @@
     }
   },
   "baselines": {
-    "note": "Gitea CE 28.4.0 与 GitLab CE 19.6.4 为 Apple M4 本地 loopback (127.0.0.1, <1ms RTT) 实测基线；Durable Git 仅保留 Cloudflare Workers + DO SQLite + R2 线上全球边缘实测（含约 369ms WAN/代理 RTT，同时提供 Server-Timing 边缘服务端拆解），不含任何本地 Durable Git 数据。",
+    "note": "Gitea CE 28.4.0 与 GitLab CE 19.6.4 为 Apple M4 本地 loopback (127.0.0.1, <1ms RTT) 实测基线；Git for Agents 仅保留 Cloudflare Workers + DO SQLite + R2 线上全球边缘实测（含约 369ms WAN/代理 RTT，同时提供 Server-Timing 边缘服务端拆解），不含任何本地 Git for Agents 数据。",
     "machine": {
       "platform": "darwin",
       "arch": "arm64",

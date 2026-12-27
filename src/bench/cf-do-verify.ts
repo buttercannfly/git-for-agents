@@ -219,7 +219,7 @@ async function main(): Promise<void> {
   };
 
   try {
-    console.log(`=== Cloudflare DO Durable Git Verification against ${targetUrl} ===`);
+    console.log(`=== Cloudflare DO Git for Agents Verification against ${targetUrl} ===`);
     const health = await httpReq(`${targetUrl}/healthz`);
     assert.equal(health.status, 200);
     const healthJson = JSON.parse(new TextDecoder().decode(health.body)) as { ok: boolean; colo: string };

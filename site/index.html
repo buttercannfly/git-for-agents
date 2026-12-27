@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Durable Git (CF DO+R2) vs Gitea &amp; GitLab 实测对比</title>
+  <title>Git for Agents (CF DO+R2) vs Gitea &amp; GitLab 实测对比</title>
   <style>
     :root {
       --background: #0b0e14;
@@ -162,7 +162,7 @@
   <main class="wrap">
     <header class="top">
       <div>
-        <h1 class="title">Durable Git (CF DO+R2) vs Gitea &amp; GitLab 实测对比</h1>
+        <h1 class="title">Git for Agents (CF DO+R2) vs Gitea &amp; GitLab 实测对比</h1>
         <div class="badges">
           <span class="badge">CF Workers + DO SQLite + R2 线上实测</span>
           <span class="badge">对比 Gitea CE 28.4 &amp; GitLab CE 19.6 (本地 M4)</span>
@@ -396,7 +396,7 @@
             `;
           }).join("")}
         </div>
-        <div class="footnote">测试拓扑：Durable Git 为 Cloudflare Global Edge + APAC R2 线上实测（含 ~369ms WAN/代理 RTT）；Gitea CE 28.4 与 GitLab CE 19.6 为 Apple M4 本地 loopback（&lt;1ms RTT）基线；不含任何本地 Durable Git 数据。</div>
+        <div class="footnote">测试拓扑：Git for Agents 为 Cloudflare Global Edge + APAC R2 线上实测（含 ~369ms WAN/代理 RTT）；Gitea CE 28.4 与 GitLab CE 19.6 为 Apple M4 本地 loopback（&lt;1ms RTT）基线；不含任何本地 Git for Agents 数据。</div>
       `;
     }
 
@@ -488,7 +488,7 @@
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div class="mini-card">
             <div class="mini-head">
-              <span class="mini-title">Durable Git 边缘 Server-Timing 耗时拆解 (DO SQLite / R2 / WAN RTT)</span>
+              <span class="mini-title">Git for Agents 边缘 Server-Timing 耗时拆解 (DO SQLite / R2 / WAN RTT)</span>
               <div class="legend" style="gap:8px;">
                 <span class="leg-item"><span class="leg-dot" style="background:var(--chart-1);"></span><span>DO</span></span>
                 <span class="leg-item"><span class="leg-dot" style="background:var(--chart-2);"></span><span>R2</span></span>

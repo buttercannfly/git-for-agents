@@ -3,7 +3,7 @@ import { DELIM_PKT, FLUSH_PKT, PktLineParser, pktLine, sidebandFrames, sidebandT
 import { RepoEngine } from "../repo/repo-engine.js";
 import { resolveHeadOid, wantsAreAllTips } from "./protocol-v1.js";
 
-const AGENT = "agent=durable-git/1.0";
+const AGENT = "agent=git-for-agents/1.0";
 
 export function renderInfoRefsV2(): Uint8Array {
   return concatBytes([

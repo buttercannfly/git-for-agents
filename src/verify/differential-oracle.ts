@@ -39,7 +39,7 @@ async function runSingleSeed(args: {
 }): Promise<DifferentialSeedReport> {
   const { seed, protocolVersion, opsCount, lowThresholds } = args;
   const rng = createSeededRng(seed);
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), `dgit-diff-s${seed}-`));
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), `git-for-agents-diff-s${seed}-`));
 
   const server = await startTestS3Server({
     port: 0,
@@ -56,13 +56,13 @@ async function runSingleSeed(args: {
 
   try {
     const repoId = `diff-s${seed}`;
-    const dgitUrl = `${server.baseUrl}/${repoId}.git`;
+    const serverUrl = `${server.baseUrl}/${repoId}.git`;
     const oracleDir = path.join(tmpRoot, "oracle.git");
     await gitExec(["init", "-q", "--bare", "-b", "main", oracleDir]);
 
     const workA = path.join(tmpRoot, "workA");
     await initWorkRepo(workA, "main");
-    await gitExec(["remote", "add", "origin", dgitUrl], { cwd: workA });
+    await gitExec(["remote", "add", "origin", serverUrl], { cwd: workA });
     await gitExec(["remote", "add", "oracle", oracleDir], { cwd: workA });
 
     const workB = path.join(tmpRoot, "workB");
@@ -192,14 +192,14 @@ async function runSingleSeed(args: {
       } else if (roll < 0.90) {
         // Client B incremental fetch OR shallow -> deepen -> unshallow check
         if (!workBInitialized) {
-          await gitExec(["clone", "-q", dgitUrl, workB], { protocolVersion });
+          await gitExec(["clone", "-q", serverUrl, workB], { protocolVersion });
           await configureGitUser(workB);
           workBInitialized = true;
         } else {
           await gitExec(["fetch", "-q", "--prune", "origin"], { cwd: workB, protocolVersion });
         }
         const shallowDir = path.join(tmpRoot, `shallow_${step}`);
-        await gitExec(["clone", "-q", "--depth", "1", dgitUrl, shallowDir], { protocolVersion });
+        await gitExec(["clone", "-q", "--depth", "1", serverUrl, shallowDir], { protocolVersion });
         const depthRes = await gitExec(["rev-list", "--count", "HEAD"], { cwd: shallowDir });
         assert.equal(depthRes.stdout.trim(), "1", "shallow depth 1 must have 1 commit");
         await gitExec(["fetch", "-q", "--unshallow"], { cwd: shallowDir, protocolVersion });
@@ -218,12 +218,12 @@ async function runSingleSeed(args: {
         evictionsExecuted++;
       }
 
-      // Periodically assert lockstep parity between durable-git and Oracle bare git
+      // Periodically assert lockstep parity between git-for-agents and Oracle bare git
       if (step % 8 === 7 || step === opsCount - 1) {
-        const dgitRefs = await listRefsFromRemote(dgitUrl, protocolVersion);
+        const serverRefs = await listRefsFromRemote(serverUrl, protocolVersion);
         const oracleRefs = await listRefsFromRemote(oracleDir, protocolVersion);
         assert.deepEqual(
-          Object.fromEntries(dgitRefs),
+          Object.fromEntries(serverRefs),
           Object.fromEntries(oracleRefs),
           `Ref advertisement mismatch at step ${step}`,
         );
@@ -231,28 +231,28 @@ async function runSingleSeed(args: {
     }
 
     // Final exhaustive comparison: fresh clone vs Oracle bare clone
-    const cloneDgit = path.join(tmpRoot, "final-dgit");
+    const cloneServer = path.join(tmpRoot, "final-server");
     const cloneOracle = path.join(tmpRoot, "final-oracle");
-    await gitExec(["clone", "-q", dgitUrl, cloneDgit], { protocolVersion });
+    await gitExec(["clone", "-q", serverUrl, cloneServer], { protocolVersion });
     await gitExec(["clone", "-q", oracleDir, cloneOracle]);
 
-    const fsckRes = await gitExec(["fsck", "--full", "--strict"], { cwd: cloneDgit });
-    assert.equal(fsckRes.code, 0, `git fsck failed on final dgit clone: ${fsckRes.stderr}`);
+    const fsckRes = await gitExec(["fsck", "--full", "--strict"], { cwd: cloneServer });
+    assert.equal(fsckRes.code, 0, `git fsck failed on final server clone: ${fsckRes.stderr}`);
 
     // Verify all branches & tags & reachable object sets match 100%
-    const dgitObjs = await listReachableObjectsFromRepo(cloneDgit);
+    const serverObjs = await listReachableObjectsFromRepo(cloneServer);
     const oracleObjs = await listReachableObjectsFromRepo(cloneOracle);
     assert.deepEqual(
-      Array.from(dgitObjs).sort(),
+      Array.from(serverObjs).sort(),
       Array.from(oracleObjs).sort(),
-      "Reachable object set mismatch between durable-git and git oracle",
+      "Reachable object set mismatch between git-for-agents and git oracle",
     );
 
     // Check working tree equivalence on every branch
     for (const b of branches) {
-      await gitExec(["checkout", "-q", b], { cwd: cloneDgit });
+      await gitExec(["checkout", "-q", b], { cwd: cloneServer });
       await gitExec(["checkout", "-q", b], { cwd: cloneOracle });
-      await assertWorkingTreeMatches(cloneDgit, cloneOracle);
+      await assertWorkingTreeMatches(cloneServer, cloneOracle);
     }
 
     // White-box SQLite + ObjectStore invariant audit

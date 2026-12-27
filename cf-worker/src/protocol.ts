@@ -3,7 +3,7 @@ import { RefUpdateCommand } from "../../src/git/push-prepare.js";
 import { DELIM_PKT, FLUSH_PKT, PktLineParser, pktLine, sidebandFrames, sidebandText } from "../../src/git/pktline.js";
 import { DoRefsSnapshot } from "./do-sql.js";
 
-export const AGENT = "agent=durable-git-cf-do/1.0";
+export const AGENT = "agent=git-for-agents-cf-do/1.0";
 
 export function resolveHeadOid(snap: DoRefsSnapshot): string | null {
   const exact = snap.refs.find((r) => r.name === snap.head);

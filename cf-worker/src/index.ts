@@ -416,7 +416,7 @@ export default {
       return new Response("Method not allowed", { status: 405 });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.error("[durable-git-do] Unhandled error:", msg, err);
+      console.error("[git-for-agents-do] Unhandled error:", msg, err);
       return new Response(msg, { status: 500 });
     }
   },

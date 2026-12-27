@@ -395,10 +395,10 @@ async function createPlumbingSmallCommit(args: {
     timeoutMs: 30_000,
     extraEnv: {
       GIT_AUTHOR_NAME: "Linux Bench",
-      GIT_AUTHOR_EMAIL: "bench@durable-git.local",
+      GIT_AUTHOR_EMAIL: "bench@git-for-agents.local",
       GIT_AUTHOR_DATE: dateStr,
       GIT_COMMITTER_NAME: "Linux Bench",
-      GIT_COMMITTER_EMAIL: "bench@durable-git.local",
+      GIT_COMMITTER_EMAIL: "bench@git-for-agents.local",
       GIT_COMMITTER_DATE: dateStr,
     },
   });
@@ -782,7 +782,7 @@ async function runLinuxBenchmarkOnTarget(args: {
     }
 
     // ------------------------------------------------------------------
-    // L7: Disposable Cache Wipe Recovery (`durableGitS3Cached` only)
+    // L7: Disposable Cache Wipe Recovery (`gitForAgentsS3Cached` only)
     // ------------------------------------------------------------------
     if (target.wipeCache) {
       try {
@@ -832,7 +832,7 @@ async function runLinuxBenchmarkOnTarget(args: {
   }
 }
 
-async function runDurableGitLinux(args: {
+async function runGitForAgentsLinux(args: {
   id: string;
   name: string;
   storageMode: string;
@@ -850,7 +850,7 @@ async function runDurableGitLinux(args: {
   const s3Dir = path.join(runDir, "s3");
   const sqliteDir = path.join(runDir, "sqlite");
   const cacheDir = path.join(runDir, "cache");
-  const bucket = "durable-git-linux";
+  const bucket = "git-for-agents-linux";
   await fsp.mkdir(path.join(s3Dir, bucket), { recursive: true });
   await fsp.mkdir(sqliteDir, { recursive: true });
   if (useCache) await fsp.mkdir(cacheDir, { recursive: true });
@@ -885,8 +885,8 @@ async function runDurableGitLinux(args: {
       }
     }
 
-    const dgitServerEntry = path.resolve(process.cwd(), "dist/server.js");
-    srvProc = spawn(process.execPath, ["--no-warnings", dgitServerEntry], {
+    const serverEntry = path.resolve(process.cwd(), "dist/server.js");
+    srvProc = spawn(process.execPath, ["--no-warnings", serverEntry], {
       env: {
         ...process.env,
         PORT: String(srvPort),
@@ -1196,15 +1196,15 @@ async function main(): Promise<void> {
     }
   }
 
-  const benchRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-linux-bench-"));
-  const tmpWorkRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-linux-work-"));
+  const benchRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-linux-bench-"));
+  const tmpWorkRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-linux-work-"));
   try {
     const targets: Record<string, LinuxTargetReport> = { ...existingTargets };
 
     if (selected.has("durable-pure-s3")) {
-      targets.durableGitPureS3 = await runDurableGitLinux({
+      targets.gitForAgentsPureS3 = await runGitForAgentsLinux({
         id: "durable-pure-s3",
-        name: "durable-git (Pure SQLite+S3)",
+        name: "git-for-agents (Pure SQLite+S3)",
         storageMode: "SQLite WAL + VersityGW S3 (CACHE_DIR=none)",
         useCache: false,
         vgwBin,
@@ -1217,9 +1217,9 @@ async function main(): Promise<void> {
       });
     }
     if (selected.has("durable-s3-cache")) {
-      targets.durableGitS3Cached = await runDurableGitLinux({
+      targets.gitForAgentsS3Cached = await runGitForAgentsLinux({
         id: "durable-s3-cache",
-        name: "durable-git (SQLite+S3+Cache)",
+        name: "git-for-agents (SQLite+S3+Cache)",
         storageMode: "SQLite WAL + VersityGW S3 + Disposable LRU Cache",
         useCache: true,
         vgwBin,

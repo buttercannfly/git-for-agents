@@ -10,7 +10,7 @@ async function main(): Promise<void> {
   const startedAt = new Date().toISOString();
   const t0 = performance.now();
 
-  console.log("=== Durable-Git Formal Verification Suite (5 Pillars) ===\n");
+  console.log("=== Git for Agents Formal Verification Suite (5 Pillars) ===\n");
 
   console.log("[Pillar 1/5] Running Exhaustive TLA+ State-Space Model Checker + 4 Mutation Controls...");
   const t1 = performance.now();

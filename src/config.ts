@@ -2,7 +2,7 @@ import os from "node:os";
 import path from "node:path";
 import type { S3ObjectStoreConfig } from "./storage/s3-object-store.js";
 
-export interface DurableGitConfig {
+export interface GitForAgentsConfig {
   /** Base directory for per-repo SQLite databases (`<dataDir>/db/<repoId>.sqlite`). */
   dataDir: string;
   /** Authoritative S3 / R2 ObjectStore configuration (required when no ObjectStore override is injected). */
@@ -35,7 +35,7 @@ export interface DurableGitConfig {
   host: string;
 }
 
-export function createConfig(overrides: Partial<DurableGitConfig> = {}): DurableGitConfig {
+export function createConfig(overrides: Partial<GitForAgentsConfig> = {}): GitForAgentsConfig {
   const dataDir = overrides.dataDir ?? path.resolve(process.cwd(), ".data");
   return {
     dataDir,
@@ -55,3 +55,6 @@ export function createConfig(overrides: Partial<DurableGitConfig> = {}): Durable
     host: overrides.host ?? "127.0.0.1",
   };
 }
+
+/** @deprecated Use GitForAgentsConfig. */
+export type DurableGitConfig = GitForAgentsConfig;

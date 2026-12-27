@@ -77,7 +77,7 @@ test("applyDelta handles insert, copy, and size === 0 -> 0x10000", () => {
 });
 
 test("S3ObjectStore + DisposableDiskCacheObjectStore: S3 source of truth, pread cache, LRU eviction, and wipeCache resilience", async () => {
-  const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-unit-s3-cache-"));
+  const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-unit-s3-cache-"));
   const s3Srv = new EmbeddedS3Server("unit-bucket");
   const endpoint = await s3Srv.start();
   try {

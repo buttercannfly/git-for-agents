@@ -10,7 +10,7 @@ export class EmbeddedS3Server {
   private readonly server: http.Server;
   public endpoint = "";
 
-  constructor(private readonly defaultBucket = "durable-git-test") {
+  constructor(private readonly defaultBucket = "git-for-agents-test") {
     this.buckets.set(defaultBucket, new Map());
     this.server = http.createServer((req, res) => {
       void this.handle(req, res);

@@ -909,7 +909,7 @@ async function benchmarkTarget(opts: {
     if (opts.seedDemo) {
       const demoPush = buildSingleFileCommitPack({
         filename: "README.md",
-        content: Buffer.from("# Durable Git on Cloudflare DO + SQLite + R2\n"),
+        content: Buffer.from("# Git for Agents on Cloudflare DO + SQLite + R2\n"),
         parentHex: null,
         message: "seed demo repo",
         timestamp: 1700000000,

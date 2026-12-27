@@ -812,7 +812,7 @@ async function apiJsonRequest(
   });
 }
 
-async function runDurableGitTarget(args: {
+async function runGitForAgentsTarget(args: {
   id: string;
   name: string;
   storageMode: string;
@@ -825,7 +825,7 @@ async function runDurableGitTarget(args: {
   const s3Dir = path.join(runDir, "s3");
   const sqliteDir = path.join(runDir, "sqlite");
   const cacheDir = path.join(runDir, "cache");
-  const bucket = "durable-git-bench";
+  const bucket = "git-for-agents-bench";
   await fsp.mkdir(path.join(s3Dir, bucket), { recursive: true });
   await fsp.mkdir(sqliteDir, { recursive: true });
   if (useCache) await fsp.mkdir(cacheDir, { recursive: true });
@@ -861,8 +861,8 @@ async function runDurableGitTarget(args: {
       }
     }
 
-    const dgitServerEntry = path.resolve(process.cwd(), "dist/server.js");
-    srvProc = spawn(process.execPath, ["--no-warnings", dgitServerEntry], {
+    const serverEntry = path.resolve(process.cwd(), "dist/server.js");
+    srvProc = spawn(process.execPath, ["--no-warnings", serverEntry], {
       env: {
         ...process.env,
         PORT: String(srvPort),
@@ -1170,7 +1170,7 @@ async function main(): Promise<void> {
     }
   }
 
-  const benchRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-4way-bench-"));
+  const benchRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-4way-bench-"));
   try {
     const results: Record<string, TargetBenchReport> = { ...existingTargets };
 
@@ -1178,9 +1178,9 @@ async function main(): Promise<void> {
       results.gitlabCe = await runGitLabTarget();
     }
     if (selected.has("durable-pure-s3")) {
-      results.durableGitPureS3 = await runDurableGitTarget({
+      results.gitForAgentsPureS3 = await runGitForAgentsTarget({
         id: "durable-pure-s3",
-        name: "durable-git (Pure SQLite+S3)",
+        name: "git-for-agents (Pure SQLite+S3)",
         storageMode: "SQLite WAL + VersityGW S3 (CACHE_DIR=none, zero local cache)",
         useCache: false,
         vgwBin,
@@ -1188,9 +1188,9 @@ async function main(): Promise<void> {
       });
     }
     if (selected.has("durable-s3-cache")) {
-      results.durableGitS3Cached = await runDurableGitTarget({
+      results.gitForAgentsS3Cached = await runGitForAgentsTarget({
         id: "durable-s3-cache",
-        name: "durable-git (SQLite+S3+Cache)",
+        name: "git-for-agents (SQLite+S3+Cache)",
         storageMode: "SQLite WAL + VersityGW S3 + Disposable LRU Disk Cache",
         useCache: true,
         vgwBin,

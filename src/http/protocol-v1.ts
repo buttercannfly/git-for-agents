@@ -4,7 +4,7 @@ import { RepoEngine } from "../repo/repo-engine.js";
 import { RefsSnapshot } from "../repo/write-actor.js";
 import { RefUpdateCommand } from "../git/pack-parser.js";
 
-const AGENT = "agent=durable-git/1.0";
+const AGENT = "agent=git-for-agents/1.0";
 
 export function resolveHeadOid(snap: RefsSnapshot): string | null {
   const exact = snap.refs.find((r) => r.name === snap.head);

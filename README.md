@@ -1,11 +1,13 @@
-# Durable Git (`durable-git`)
+# Git for Agents (`git-for-agents`)
 
-基于 **DO Actor 模型 + 超瘦 SQLite + 直连对象存储（R2 / S3）** 实现的纯 TypeScript Git Smart HTTP v1/v2 服务端，原生支持 **Cloudflare Workers + Durable Objects SQLite + R2** 与 **Node.js + SQLite WAL + S3** 双运行形态，并配有 TLA+ 形式化建模与五大支柱验证体系。
+给每个 AI Agent 任务一个独立的 Git 仓库。沙箱释放后，新工作区可以用标准的 `git clone` 取回已推送的代码和提交历史。
 
-- **线上实测对比看板**：https://durable-git-bench.pages.dev/
-- **线上 Worker 健康检查**：https://durable-git-do.aipexassistant.workers.dev/healthz
+Git for Agents 是用 TypeScript 编写的 Git Smart HTTP v1/v2 服务端，采用 **DO Actor 模型、SQLite 和对象存储（R2 / S3）**，支持 **Cloudflare Workers + Durable Objects SQLite + R2** 与 **Node.js + SQLite WAL + S3** 双运行形态，并配有 TLA+ 形式化建模与五大支柱验证体系。
+
+- [线上实测对比看板](https://durable-git-bench.pages.dev/)
+- [线上 Worker 健康检查](https://durable-git-do.aipexassistant.workers.dev/healthz)
 - **可直接克隆的线上 Demo 仓库**：`git clone https://durable-git-do.aipexassistant.workers.dev/demo.git`
-- **TLA+ 形式化规约**：[DurableGit.tla](docs/spec/DurableGit.tla)
+- **TLA+ 形式化规约**：[GitForAgents.tla](docs/spec/GitForAgents.tla)
 
 ---
 
@@ -60,6 +62,13 @@ SQLite 表结构（定义见 [do-sql.ts](cf-worker/src/do-sql.ts) 与 [sqlite-sc
 
 ## 两套运行形态与快速开始
 
+先克隆项目源码，再任选一种方式部署。
+
+```bash
+git clone https://github.com/buttercannfly/git-for-agents.git
+cd git-for-agents
+```
+
 ### 1. Cloudflare Workers + Durable Objects SQLite + R2 (`cf-worker/`)
 
 - **环境要求**：Node.js `>= 22.19`（推荐 `v24.x`）、`pnpm`、已登录 Cloudflare 账号（`wrangler login` 或 `cf` CLI）
@@ -75,7 +84,7 @@ pnpm run typecheck
 pnpm run deploy
 ```
 
-常用运维与 Git 命令：
+线上示例沿用原有的 Worker 域名和 R2 存储桶。自行部署后，请将下面的示例地址替换为自己的 Worker 地址。
 
 ```bash
 # 直接使用标准 git CLI（支持 Smart HTTP v1 / v2、--depth 浅克隆、--atomic）
@@ -109,7 +118,7 @@ pnpm run build
 
 # 启动服务（设置 CACHE_DIR=none 则彻底禁用本地磁盘缓存，只依赖 SQLite + S3）
 S3_ENDPOINT=http://127.0.0.1:19000 \
-S3_BUCKET=durable-git \
+S3_BUCKET=git-for-agents \
 S3_ACCESS_KEY_ID=your-access-key \
 S3_SECRET_ACCESS_KEY=your-secret-key \
 CACHE_DIR=none \
@@ -124,13 +133,13 @@ pnpm start
 
 ## 线上实测对比（CF DO+R2 vs Gitea CE 28.4 & GitLab CE 19.6）
 
-完整原始数据见 [cf-do-report.json](cf-do-report.json) 与在线对比看板 [durable-git-bench.pages.dev](https://durable-git-bench.pages.dev/)。
+完整原始数据见 [cf-do-report.json](cf-do-report.json) 与在线对比看板 [Git for Agents 实测看板](https://durable-git-bench.pages.dev/)。
 
 > **测试拓扑说明**：
-> - **Durable Git (`liveEdge`)** 实测于真实公网 Cloudflare Workers + DO SQLite + **APAC R2**（端点经本地代理接入 LAX / WAW / SEA 边缘节点，空包 WAN RTT P50 约 `369.48 ms`），同时通过 `Server-Timing` 精确剥离边缘耗时。
+> - **Git for Agents (`liveEdge`)** 实测于真实公网 Cloudflare Workers + DO SQLite + **APAC R2**（端点经本地代理接入 LAX / WAW / SEA 边缘节点，空包 WAN RTT P50 约 `369.48 ms`），同时通过 `Server-Timing` 精确剥离边缘耗时。
 > - **Gitea CE 28.4.0** 与 **GitLab CE 19.6.4** 实测于 Apple M4（10 核 / 16 GB）本地 `127.0.0.1` loopback（`< 1 ms` 网络延迟）。
 
-| 工作负载 / 指标 | Durable Git (CF DO+R2 线上) | Gitea CE 28.4 (本地 M4) | GitLab CE 19.6 (本地 M4) | 对比结论 |
+| 工作负载 / 指标 | Git for Agents (CF DO+R2 线上) | Gitea CE 28.4 (本地 M4) | GitLab CE 19.6 (本地 M4) | 对比结论 |
 |---|---:|---:|---:|---|
 | **W1 单仓小包 Push (`C=1`)** | `2.7/s` (DO `65ms` · E2E `366.1ms`) | `4.7/s` (`212.7ms`) | `6.4/s` (`139.7ms`) | 单请求含 `~369ms` WAN RTT |
 | **W1 单仓小包 Push (`C=8`)** | `19.6/s` (DO `74ms` · E2E `342.6ms`) | `20.8/s` (`379.9ms`) | `17.7/s` (`421.2ms`) | 跨 WAN 与本地基本持平 |
@@ -164,7 +173,7 @@ pnpm run test:unit         # 单元测试 + Pillar 1 显式状态模型检验器
 pnpm run verify:formal     # 运行全套五大支柱形式化验证（输出至 verification-report.json）
 ```
 
-1. **Pillar 1 (`docs/spec/DurableGit.tla` + `src/verify/formal-model-checker.ts`)**：BFS 全状态空间穷举校验 7 条安全不变量与 4 类负向变异测试。
+1. **Pillar 1 (`docs/spec/GitForAgents.tla` + `src/verify/formal-model-checker.ts`)**：BFS 全状态空间穷举校验 7 条安全不变量与 4 类负向变异测试。
 2. **Pillar 2 (`src/verify/differential-oracle.ts`)**：协议 v1/v2 随机指令序列与真实 `git --bare` 差分神谕对拍。
 3. **Pillar 3 (`src/verify/linearizability.ts`)**：同分支 OCC 竞态、多分支 Group Commit 合并、并发读/写/Flush/CloneCache 风暴与多仓 LRU 隔离。
 4. **Pillar 4 (`src/verify/crash-simulator.ts`)**：可编程 `FaultyObjectStore` 崩溃注入、`rm -rf cacheDir` 恢复与孤儿 Pack 清理。
@@ -192,7 +201,7 @@ pnpm run verify:formal     # 运行全套五大支柱形式化验证（输出至
 │   ├── verify/                # 五大支柱形式化验证套件
 │   ├── tests/                 # 单元测试
 │   └── bench/                 # CF DO 线上校验与压测脚本（cf-do-verify.ts, cf-do-bench.ts 等）
-├── docs/spec/DurableGit.tla   # TLA+ 形式化规约
+├── docs/spec/GitForAgents.tla # TLA+ 形式化规约
 ├── site/index.html            # Cloudflare Pages 交互式实测对比看板源码
 ├── cf-do-report.json          # 线上 CF DO+R2 实测数据与 Gitea/GitLab 基线报告
 └── package.json

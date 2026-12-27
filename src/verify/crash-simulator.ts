@@ -9,7 +9,7 @@ import { OBJ_BLOB, OBJ_COMMIT, hashGitObject } from "../git/objects.js";
 import { ZERO_OID_HEX, bytesToHex, concatBytes } from "../git/oid.js";
 import { PackWorkerPool } from "../git/pack-parser.js";
 import { encodePackEntryHeader } from "../git/pack-writer.js";
-import { startDurableGitServer } from "../http/gateway.js";
+import { startGitForAgentsServer } from "../http/gateway.js";
 import { RepoEngine } from "../repo/repo-engine.js";
 import { DisposableDiskCacheObjectStore } from "../storage/cached-object-store.js";
 import { EmbeddedS3Server } from "../storage/embedded-s3-server.js";
@@ -59,7 +59,7 @@ async function createLargePushPack(workDir: string, filename: string, byteSize: 
 }
 
 export async function runPillar4CrashSimulator(): Promise<CrashSimulatorReport> {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "dgit-crash-"));
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "git-for-agents-crash-"));
   const scenarios: Array<{ name: string; passed: boolean; details: string }> = [];
   const adversarialRejections: string[] = [];
   const s3Server = new EmbeddedS3Server("crash-bucket");
@@ -80,7 +80,7 @@ export async function runPillar4CrashSimulator(): Promise<CrashSimulatorReport> 
     const cachedStore = new DisposableDiskCacheObjectStore(s3Store, cacheDir, 64 * 1024 * 1024);
     const faultyStore = new FaultyObjectStore(cachedStore);
 
-    let srv = await startDurableGitServer(
+    let srv = await startGitForAgentsServer(
       {
         port: 0,
         dataDir,
@@ -118,7 +118,7 @@ export async function runPillar4CrashSimulator(): Promise<CrashSimulatorReport> 
 
       // Simulate hard restart by closing and reopening server on same dataDir
       await srv.close();
-      srv = await startDurableGitServer(
+      srv = await startGitForAgentsServer(
         {
           port: 0,
           dataDir,
@@ -147,7 +147,7 @@ export async function runPillar4CrashSimulator(): Promise<CrashSimulatorReport> 
 
       // Restart server cleanly
       await srv.close();
-      srv = await startDurableGitServer(
+      srv = await startGitForAgentsServer(
         {
           port: 0,
           dataDir,
@@ -195,7 +195,7 @@ export async function runPillar4CrashSimulator(): Promise<CrashSimulatorReport> 
 
       // Restart cold
       await srv.close();
-      srv = await startDurableGitServer(
+      srv = await startGitForAgentsServer(
         {
           port: 0,
           dataDir,
@@ -232,7 +232,7 @@ export async function runPillar4CrashSimulator(): Promise<CrashSimulatorReport> 
 
       // Restart cold
       await srv.close();
-      srv = await startDurableGitServer(
+      srv = await startGitForAgentsServer(
         {
           port: 0,
           dataDir,
@@ -261,7 +261,7 @@ export async function runPillar4CrashSimulator(): Promise<CrashSimulatorReport> 
       assert.equal(flushRes.flushed, true);
 
       await srv.close();
-      srv = await startDurableGitServer(
+      srv = await startGitForAgentsServer(
         {
           port: 0,
           dataDir,
@@ -302,7 +302,7 @@ export async function runPillar4CrashSimulator(): Promise<CrashSimulatorReport> 
       // Wipe cache AGAIN + cold restart server -> must still recover 100% purely from SQLite + S3
       await cachedStore.wipeCache();
       await srv.close();
-      srv = await startDurableGitServer(
+      srv = await startGitForAgentsServer(
         {
           port: 0,
           dataDir,

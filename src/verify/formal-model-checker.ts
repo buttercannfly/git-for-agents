@@ -1,5 +1,5 @@
 /**
- * Exhaustive Explicit-State Formal Model Checker (BFS) corresponding 1:1 to `docs/spec/DurableGit.tla`.
+ * Exhaustive Explicit-State Formal Model Checker (BFS) corresponding 1:1 to `docs/spec/GitForAgents.tla`.
  *
  * Explores ALL reachable interleavings of:
  *   - Concurrent small inline pushes (<=64KB) & large external ObjectStore pushes (>64KB)

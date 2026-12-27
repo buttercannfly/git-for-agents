@@ -1,7 +1,11 @@
 {
-  "name": "durable-git",
+  "name": "git-for-agents",
   "version": "1.0.0",
-  "description": "Durable Git Server (DO Actor + Ultra-Slim SQLite WAL + Direct ObjectStore) in TypeScript with Formal Verification",
+  "description": "Git for Agents — A self-hosted Git server for AI agents, written in TypeScript. Runs on Cloudflare Workers (Durable Objects + R2) or Node.js (SQLite + S3).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buttercannfly/git-for-agents.git"
+  },
   "type": "module",
   "main": "dist/server.js",
   "scripts": {

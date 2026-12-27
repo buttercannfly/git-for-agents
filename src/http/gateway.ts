@@ -1,6 +1,6 @@
 import http from "node:http";
 import zlib from "node:zlib";
-import { DurableGitConfig, createConfig } from "../config.js";
+import { GitForAgentsConfig, createConfig } from "../config.js";
 import { PackWorkerPool } from "../git/pack-parser.js";
 import { concatBytes } from "../git/oid.js";
 import { RepoResolver } from "../repo/repo-resolver.js";
@@ -125,18 +125,18 @@ async function writeChunk(res: http.ServerResponse, chunk: Uint8Array): Promise<
   });
 }
 
-export class DurableGitGateway {
+export class GitForAgentsGateway {
   public readonly server: http.Server;
 
   constructor(
-    public readonly config: DurableGitConfig,
+    public readonly config: GitForAgentsConfig,
     public readonly objectStore: ObjectStore,
     public readonly workerPool: PackWorkerPool,
     public readonly resolver: RepoResolver,
   ) {
     this.server = http.createServer((req, res) => {
       void this.handleRequest(req, res).catch((err) => {
-        console.error(`[durable-git] HTTP 500 on ${req.method} ${req.url}:`, err);
+        console.error(`[git-for-agents] HTTP 500 on ${req.method} ${req.url}:`, err);
         if (!res.headersSent) {
           res.writeHead(500, { "content-type": "text/plain" });
         }
@@ -408,11 +408,11 @@ export class DurableGitGateway {
   }
 }
 
-export async function startDurableGitServer(
-  overrides: Partial<DurableGitConfig> = {},
+export async function startGitForAgentsServer(
+  overrides: Partial<GitForAgentsConfig> = {},
   objectStoreOverride?: ObjectStore,
 ): Promise<{
-  gateway: DurableGitGateway;
+  gateway: GitForAgentsGateway;
   baseUrl: string;
   objectStore: ObjectStore;
   cacheStore: DisposableDiskCacheObjectStore | null;
@@ -431,7 +431,7 @@ export async function startDurableGitServer(
   } else {
     if (!config.s3) {
       throw new Error(
-        "Durable Git requires S3 configuration (`config.s3` or S3_ENDPOINT/S3_BUCKET env vars); durable local disk storage is disabled.",
+        "Git for Agents requires S3 configuration (`config.s3` or S3_ENDPOINT/S3_BUCKET env vars); durable local disk storage is disabled.",
       );
     }
     const s3 = new S3ObjectStore(config.s3);
@@ -445,7 +445,7 @@ export async function startDurableGitServer(
 
   const workerPool = new PackWorkerPool(config.workerPoolSize);
   const resolver = new RepoResolver(config, objectStore, workerPool);
-  const gateway = new DurableGitGateway(config, objectStore, workerPool, resolver);
+  const gateway = new GitForAgentsGateway(config, objectStore, workerPool, resolver);
   const bound = await gateway.listen(config.port, config.host);
 
   return {
@@ -457,3 +457,6 @@ export async function startDurableGitServer(
     close: () => gateway.close(),
   };
 }
+
+// Compatibility for callers using the original server API.
+export { GitForAgentsGateway as DurableGitGateway, startGitForAgentsServer as startDurableGitServer };

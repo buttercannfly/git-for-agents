@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import path from "node:path";
 import zlib from "node:zlib";
 import type { DatabaseSync } from "node:sqlite";
-import { DurableGitConfig } from "../config.js";
+import { GitForAgentsConfig } from "../config.js";
 import { applyDelta } from "../git/delta.js";
 import {
   OBJ_BLOB,
@@ -123,7 +123,7 @@ export class RepoEngine {
   private constructor(
     public readonly repoId: string,
     public readonly dbPath: string,
-    public readonly config: DurableGitConfig,
+    public readonly config: GitForAgentsConfig,
     public readonly pool: SqlitePool,
     public readonly objectStore: ObjectStore,
     public readonly workerPool: PackWorkerPool,
@@ -151,7 +151,7 @@ export class RepoEngine {
 
   static async open(
     repoId: string,
-    config: DurableGitConfig,
+    config: GitForAgentsConfig,
     objectStore: ObjectStore,
     workerPool: PackWorkerPool,
   ): Promise<RepoEngine> {

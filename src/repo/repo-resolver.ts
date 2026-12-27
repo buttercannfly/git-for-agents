@@ -1,4 +1,4 @@
-import { DurableGitConfig } from "../config.js";
+import { GitForAgentsConfig } from "../config.js";
 import { PackWorkerPool } from "../git/pack-parser.js";
 import { ObjectStore } from "../storage/object-store.js";
 import { RepoEngine } from "./repo-engine.js";
@@ -15,7 +15,7 @@ export class RepoResolver {
   public evictionCount = 0;
 
   constructor(
-    public readonly config: DurableGitConfig,
+    public readonly config: GitForAgentsConfig,
     public readonly objectStore: ObjectStore,
     public readonly workerPool: PackWorkerPool,
   ) {}

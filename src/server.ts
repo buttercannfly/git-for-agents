@@ -1,4 +1,4 @@
-import { startDurableGitServer } from "./http/gateway.js";
+import { startGitForAgentsServer } from "./http/gateway.js";
 import type { S3ObjectStoreConfig } from "./storage/s3-object-store.js";
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;
@@ -40,7 +40,7 @@ if (isMain) {
         : undefined;
   const cacheMaxMb = parseInt(process.env.CACHE_MAX_MB ?? "256", 10);
 
-  startDurableGitServer({
+  startGitForAgentsServer({
     port,
     host,
     ...(dataDir ? { dataDir } : {}),
@@ -50,7 +50,7 @@ if (isMain) {
   })
     .then(({ baseUrl, cacheStore, close }) => {
       console.log(
-        `durable-git server listening at ${baseUrl} (SQLite + S3=${bucket}${cacheStore ? `, cache=${cacheStore.cacheDir}` : ", cache=disabled"})`,
+        `git-for-agents server listening at ${baseUrl} (SQLite + S3=${bucket}${cacheStore ? `, cache=${cacheStore.cacheDir}` : ", cache=disabled"})`,
       );
       const shutdown = async () => {
         await close();
@@ -60,7 +60,7 @@ if (isMain) {
       process.on("SIGTERM", () => void shutdown());
     })
     .catch((err) => {
-      console.error("Failed to start durable-git server:", err);
+      console.error("Failed to start git-for-agents server:", err);
       process.exit(1);
     });
 }
