@@ -1,0 +1,193 @@
+{
+  "started": "2026-12-27T13:47:26.753Z",
+  "node": "v24.21.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "git": "git version 2.39.5 (Apple Git-154)",
+  "serverRevision": "0731cae965c0f0123ff5f57780fb23214f74b32c",
+  "commits": [
+    "e726c4521a0e875ec69697aa7474dc71b497aae2",
+    "689af15cff801c11beb26afdcb8d25e354dcf4f5",
+    "68066fb3951c6c6712b3e3ff0114a98385aaf397",
+    "b1e111639cedab604cf34c360a65b92e845aea33",
+    "b9a630de2e41a1d0ee82fc3f74e4eb1785f0a9ae",
+    "caf32a8bb4109f7a1a68af4080bc032188b717ee",
+    "e9966223a8aa39803a9d30dc96b88e8ac39c8cbc",
+    "a94edb8be0c5bd952abe0e5bb787979c38146878",
+    "bb76e55f72648ef2b8e797c9a1b24c923a5574c0",
+    "9e5780f5cd914beed0548092a9bec83abb123ef7",
+    "f7e15ef9759afaa4ac7b215a4876ed6cf404a9a5",
+    "c6230aa094b52e2b487971c1574d91adffec0759",
+    "5c53de19c8505e78aac968c5d3d7423b15c6e005",
+    "79983132b30456f8903b6f809d811026a57ddc6e",
+    "b9111cad3834dd8f95ae0c1ed3fe546e9a409049",
+    "38c86d923d3a1a7f3260b196b987c3533af1e5ea",
+    "c3a06d32482f76a6f0a5846f1af4cb5bf7df22eb",
+    "65779692b9b3c817f01eaa8b089f9536e733206e",
+    "d33965a63c08e7748ec67ffc878a769b7c5c78db",
+    "631ef5bed0714bb8171c8c496fc1ea811debc36b",
+    "4c6fced940297e16dcbfeeece1bd29c3793ce0cb",
+    "865d6e4e000794a34f109372d0481b32ead07440",
+    "71b6e717e23a190501016c9ab46752cbbfae619d",
+    "06972599cc64ae8c0884f56dbb2184d16a37c66b",
+    "4870c142cc6a034778f731f915efda7b7cde4602",
+    "fe776ab788e7018cbc7980a63f084908188f8beb",
+    "e90415d066c3d37227f26a12c23c0218b195611e",
+    "be29ac5c3a28fe3e80c982312458e435ff507765",
+    "d92e2843c1d0da431b3af73a7943716c9567b903",
+    "a2d933d182c30c526248173d414238d23f1be76a",
+    "831ac1808d8fbde33d300cf20ee8238a178cf587",
+    "25774d2aa74c96501408ebf45cb676e596f5967b",
+    "a8326ea311b5e3c65bce524d00862ace7548a83a",
+    "4808e9d58e32a473878c425fe9a5723d120940a5"
+  ],
+  "trials": [
+    {
+      "iteration": 1,
+      "point": "before-put",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 34,
+      "packsExternal": 0,
+      "keys": [],
+      "commitsInPack": 0,
+      "deleted": 0,
+      "remaining": 0,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    },
+    {
+      "iteration": 1,
+      "point": "after-put",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 34,
+      "packsExternal": 0,
+      "keys": [
+        "repos/checkpoint/packs/ab893ffd6369235ea1dac5cb6f2547d323fa0b2e.pack"
+      ],
+      "commitsInPack": 33,
+      "deleted": 1,
+      "remaining": 0,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    },
+    {
+      "iteration": 1,
+      "point": "after-remap",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 1,
+      "packsExternal": 1,
+      "keys": [
+        "repos/checkpoint/packs/ab893ffd6369235ea1dac5cb6f2547d323fa0b2e.pack"
+      ],
+      "commitsInPack": 33,
+      "deleted": 0,
+      "remaining": 1,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    },
+    {
+      "iteration": 2,
+      "point": "before-put",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 34,
+      "packsExternal": 0,
+      "keys": [],
+      "commitsInPack": 0,
+      "deleted": 0,
+      "remaining": 0,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    },
+    {
+      "iteration": 2,
+      "point": "after-put",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 34,
+      "packsExternal": 0,
+      "keys": [
+        "repos/checkpoint/packs/ab893ffd6369235ea1dac5cb6f2547d323fa0b2e.pack"
+      ],
+      "commitsInPack": 33,
+      "deleted": 1,
+      "remaining": 0,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    },
+    {
+      "iteration": 2,
+      "point": "after-remap",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 1,
+      "packsExternal": 1,
+      "keys": [
+        "repos/checkpoint/packs/ab893ffd6369235ea1dac5cb6f2547d323fa0b2e.pack"
+      ],
+      "commitsInPack": 33,
+      "deleted": 0,
+      "remaining": 1,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    },
+    {
+      "iteration": 3,
+      "point": "before-put",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 34,
+      "packsExternal": 0,
+      "keys": [],
+      "commitsInPack": 0,
+      "deleted": 0,
+      "remaining": 0,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    },
+    {
+      "iteration": 3,
+      "point": "after-put",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 34,
+      "packsExternal": 0,
+      "keys": [
+        "repos/checkpoint/packs/ab893ffd6369235ea1dac5cb6f2547d323fa0b2e.pack"
+      ],
+      "commitsInPack": 33,
+      "deleted": 1,
+      "remaining": 0,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    },
+    {
+      "iteration": 3,
+      "point": "after-remap",
+      "signal": "SIGKILL",
+      "acknowledged": 34,
+      "freshDbAdvertisedMain": false,
+      "packsInline": 1,
+      "packsExternal": 1,
+      "keys": [
+        "repos/checkpoint/packs/ab893ffd6369235ea1dac5cb6f2547d323fa0b2e.pack"
+      ],
+      "commitsInPack": 33,
+      "deleted": 0,
+      "remaining": 1,
+      "matchingCommits": 34,
+      "fsckPassed": true
+    }
+  ]
+}
