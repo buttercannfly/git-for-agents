@@ -36,6 +36,19 @@ node --no-warnings docs/benchmarks/fleet.mjs --artifacts > "$results/second.json
 node docs/benchmarks/summarize.mjs "$results/first.json" "$results/second.json"
 ```
 
+### Isolating the cost of a PUT
+
+[What a small Git push waits for](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/) follows the push through both servers. A separate [storage experiment](inline-packs.mjs) replays the same commits on Git for Agents alone with the default inline threshold or a zero-byte threshold. Both modes run with 0 or 100 ms of extra delay per PUT. Each combination runs twice, reversing the order on the second pass. Compare results within this experiment only. The driver and the Node server share a process and Wrangler is absent.
+
+[Raw counters and timings](inline-packs.json) · [Calculation](summarize-inline.mjs). The first command checks the report. The remaining commands run eight fresh local trials after `pnpm build`.
+
+```sh
+node docs/benchmarks/summarize-inline.mjs
+results=$(mktemp -d)
+node --no-warnings docs/benchmarks/inline-packs.mjs > "$results/packs.json"
+node docs/benchmarks/summarize-inline.mjs "$results/packs.json"
+```
+
 ### What about hosted Artifacts?
 
 We have no matched production throughput test. Cloudflare sets a [rate limit of 2,000 Git requests per 10 seconds per repo](https://developers.cloudflare.com/artifacts/platform/limits/). A single Git command can issue several HTTP requests. [Archil’s separate hosted benchmark](https://docs.archil.com/reference/benchmarks/git-hosting#throughput) measured 77.9 pushes/s across 50 clients from AWS us-west-2, including commit creation. The client count, network path and timing window differ from this test.

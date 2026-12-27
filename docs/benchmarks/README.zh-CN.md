@@ -13,6 +13,8 @@
 
 [第一次记录](artifacts-1.json) · [第二次记录](artifacts-2.json) · [Git 客户端](fleet.mjs) · [本地绑定](../../cf-worker/bench/artifacts-local.mjs) · [统计脚本](summarize.mjs)
 
+[英文技术文章](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/)对比了两个本地服务的推送流程。我们还单独在 Git for Agents 上[测试了小包内联和每次 PUT 增加 100 毫秒延迟的影响](README.md#isolating-the-cost-of-a-put)。可用 `node docs/benchmarks/summarize-inline.mjs` 复算[原始数据](inline-packs.json)。
+
 每次测试都在两个后端各建 16 个新仓库。每个客户端先推送两次预热，再进行四轮测试，每轮推送 10 个预先准备好的一行改动。同一个客户端向两边推送的提交序列完全一致。两个后端轮流先测。计时覆盖完整的 `git push` 命令，建仓、签发令牌、创建提交和校验都在计时之外。
 
 两次测试合计，每个后端完成 **1,280 次计时推送**。将推送次数除以各自所有轮次的总耗时（13.46 秒和 69.71 秒）得到合并吞吐量。每次测试结束后，重新克隆所有仓库，按顺序核对每个提交 ID，并执行 `git fsck --full`。两边各通过 32 次克隆校验，含预热在内各核对了 1,344 个提交 ID，全部一致。

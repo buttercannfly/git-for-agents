@@ -80,6 +80,7 @@
 </figure>
 <p class="note"><strong>This is a local development benchmark.</strong> Git for Agents ran on Node.js with SQLite, simulated S3 and no auth gateway. Cloudflare’s <a href="https://developers.cloudflare.com/artifacts/guides/local-development/">Wrangler simulator</a> ran with repo tokens. These results do not measure the hosted Artifacts service.</p>
 <p>Median push time was 153 ms for Git for Agents and 853 ms for the simulator. Each backend passed 32 fresh clone checks. <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md#cloudflare-artifacts-local-simulator">Inspect the raw timings and rerun the test</a>.</p>
+<p>How much does object storage affect a checkpoint? In <a href="../engineering/git-push-throughput/">What a small Git push waits for</a>, we trace both local servers and add 100 ms to every object write on Git for Agents.</p>
 <h2>Can you push a large starting repo?</h2>
 <p>Cloudflare documents <a href="https://developers.cloudflare.com/artifacts/platform/limits/">a limit of 50,000 objects and 64 MiB per push</a>. A fresh Linux 6.12 snapshot in our <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md#linux-import-in-one-push">Node.js import test</a> had 90,604 objects. One push succeeded and the fresh clone matched the original tree. This is a measured example. Your largest practical push depends on the runtime, available memory and proxy settings.</p>
 <h2>Try a remote you control</h2>

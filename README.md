@@ -10,7 +10,7 @@
 
 [![Local git push throughput. Git for Agents on Node.js completed 95.1 pushes/s. The Cloudflare Artifacts local simulator completed 18.4 pushes/s.](docs/benchmarks/artifacts-local.svg)](docs/benchmarks/README.md#cloudflare-artifacts-local-simulator)
 
-On the same Apple M4, Git for Agents handled **95.1 pushes/s** with a local S3 test server and no auth gateway. The [Wrangler simulator](https://developers.cloudflare.com/artifacts/guides/local-development/) handled **18.4 pushes/s** with repo tokens. We did not benchmark the hosted Artifacts service.
+On the same Apple M4, Git for Agents handled **95.1 pushes/s** with a local S3 test server and no auth gateway. The [Wrangler simulator](https://developers.cloudflare.com/artifacts/guides/local-development/) handled **18.4 pushes/s** with repo tokens. We did not benchmark the hosted Artifacts service. [What a small Git push waits for →](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/)
 
 | Deployment | Git for Agents | Cloudflare Artifacts |
 | :-- | :-- | :-- |

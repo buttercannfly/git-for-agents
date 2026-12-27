@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git for Agents vs. Cloudflare Artifacts | Local Git push benchmark</title>
+<meta name="description" content="We timed 1,280 Git pushes per local backend, then delayed object writes by 100 ms to see how SQLite batching affects agent checkpoints across 16 repositories.">
+<link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/">
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="article.css">
+<meta name="theme-color" content="#0a3c34">
+<meta property="og:site_name" content="Git for Agents">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="og:title" content="Git for Agents vs. Cloudflare Artifacts | Local Git push benchmark">
+<meta property="og:description" content="We timed 1,280 Git pushes per local backend, then delayed object writes by 100 ms to see how SQLite batching affects agent checkpoints across 16 repositories.">
+<meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/">
+<meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Local benchmark of 16 repos. Git for Agents on Node.js completed 95.1 pushes/s and the Wrangler simulator completed 18.4.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Git for Agents vs. Cloudflare Artifacts | Local Git push benchmark">
+<meta name="twitter:description" content="We timed 1,280 Git pushes per local backend, then delayed object writes by 100 ms to see how SQLite batching affects agent checkpoints across 16 repositories.">
+<meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/preview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "What a small Git push waits for",
+  "name": "Git for Agents vs. Cloudflare Artifacts | Local Git push benchmark",
+  "description": "We timed 1,280 Git pushes per local backend, then delayed object writes by 100 ms to see how SQLite batching affects agent checkpoints across 16 repositories.",
+  "url": "https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/",
+  "mainEntityOfPage": "https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/",
+  "datePublished": "2026-12-27",
+  "author": {
+    "@type": "Organization",
+    "name": "Git for Agents",
+    "url": "https://buttercannfly.github.io/git-for-agents/"
+  },
+  "image": "https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/preview.png",
+  "inLanguage": "en",
+  "about": [
+    "Git for Agents",
+    "Cloudflare Artifacts",
+    "Git Smart HTTP",
+    "SQLite",
+    "Git push throughput"
+  ]
+}
+</script>
+<script defer src="packs.js"></script>
+</head>
+<body>
+<nav class="wrap" aria-label="Main">
+<a class="brand" href="../../"><img src="../../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div class="links"><a href="../../#quickstart">Quickstart</a>
+<a href="../../cloudflare-artifacts-alternative/">Compare</a>
+<a href="../../#guides">Guides</a>
+<a href="../../zh-cn/" lang="zh-CN">简体中文</a>
+<a class="btn light" href="https://github.com/buttercannfly/git-for-agents">GitHub <span aria-hidden="true">↗</span></a></div>
+</nav>
+<main>
+<article>
+<header>
+<div class="eyebrow">Engineering · <time datetime="2026-12-27">27 Dec 2026</time></div>
+<h1>What a small <span style="white-space:nowrap">Git push</span> waits for</h1>
+<p class="dek">Git for Agents vs. Cloudflare Artifacts in local development</p>
+</header>
+<p class="opening">An agent changes one line of HTML and pushes a checkpoint before its sandbox shuts down. Now give 16 agents their own repositories and have each save ten checkpoints. How long until the last one finishes?</p>
+<p>Across two runs on an Apple M4, each round of 160 pushes took <strong>1.55–1.87 seconds</strong> on Git for Agents and <strong>8.39–9.35 seconds</strong> on the Cloudflare Artifacts local simulator. All eight rounds used the same Git clients and the same commits for both backends.</p>
+<p>We built Git for Agents to keep small pushes moving even when object storage slows down. Does that work? In a separate test, we added 100 ms to each object write. When we uploaded every pack immediately, median push time rose from <strong>105.5 to 194.9 ms</strong>. With small packs stored in SQLite, the median stayed near <strong>90 ms</strong>.</p>
+<h2 id="the-local-comparison">The local comparison</h2>
+<p>We timed the complete <code>git push</code> command, from starting the client to receiving Git’s response and exiting. That includes discovering the remote refs, building the pack and sending it over loopback HTTP.</p>
+<table class="results">
+<thead>
+<tr class="header"><th scope="col">Local backend</th><th scope="col" class="num">Pushes/s</th><th scope="col" class="num">Median push</th><th scope="col" class="num">p95 push</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Local backend">Git for Agents on Node.js</td><td data-label="Pushes/s" class="num"><strong>95.1</strong></td><td data-label="Median push" class="num">153 ms</td><td data-label="p95 push" class="num">228 ms</td>
+</tr>
+<tr><td data-label="Local backend">Cloudflare Artifacts in Wrangler</td><td data-label="Pushes/s" class="num"><strong>18.4</strong></td><td data-label="Median push" class="num">853 ms</td><td data-label="p95 push" class="num">1,015 ms</td>
+</tr>
+</tbody>
+</table>
+<p class="note"><strong>Local development only.</strong> Git for Agents used SQLite, its default disk cache and an embedded S3 test server, with no authentication gateway. Wrangler 4.175.0 ran the <a href="https://developers.cloudflare.com/artifacts/guides/local-development/">local Artifacts simulator</a> with <code>remote: false</code>, local storage and a bearer token for each repo. We did not measure Cloudflare’s hosted service. Authentication, storage and runtime all differ between these setups.</p>
+<p>Each client advanced its own <code>main</code> one commit at a time. We prebuilt the commits, set up the repos and tokens, then pushed two warmups per repo. Each of two runs had four timed rounds. We alternated which backend went first.</p>
+<p>That gave us <strong>1,280 timed pushes per backend</strong>. Dividing by total round time gives 1,280 / 13.4575 seconds for Git for Agents and 1,280 / 69.7104 seconds for Wrangler. That gives Git for Agents <strong>5.18× the throughput of the local simulator</strong> in this workload. To understand the gap, we need to separate what we can see in the code from what we can measure in isolation.</p>
+<p>After each run, we cloned all 16 repos into fresh directories, compared every commit ID in order and ran <code>git fsck --full</code>. Both backends passed all 32 checks and matched all 1,344 commit IDs, including warmups.</p>
+<p class="sources"><a href="https://github.com/buttercannfly/git-for-agents/blob/1c7c55639a80c6b52e828ee8eb88ac83da0a81cb/docs/benchmarks/artifacts-1.json">First run</a> · <a href="https://github.com/buttercannfly/git-for-agents/blob/1c7c55639a80c6b52e828ee8eb88ac83da0a81cb/docs/benchmarks/artifacts-2.json">Second run</a> · <a href="https://github.com/buttercannfly/git-for-agents/blob/1c7c55639a80c6b52e828ee8eb88ac83da0a81cb/docs/benchmarks/fleet.mjs#L199-L249">Git client harness</a> · <a href="https://github.com/buttercannfly/git-for-agents/blob/1c7c55639a80c6b52e828ee8eb88ac83da0a81cb/cf-worker/bench/artifacts-local.mjs">Wrangler setup</a></p>
+<h2 id="follow-one-push-through-both-servers">Follow one push through both servers</h2>
+<p>Start with <code>main</code> at commit A. The client discovers A, prepares a pack containing the new objects and asks the server to move <code>main</code> from A to B. A pack is the compressed bundle Git sends. For a one-line edit, the pack can be small enough that the work surrounding it dominates.</p>
+<p>In the version of Miniflare <a href="https://github.com/buttercannfly/git-for-agents/blob/1c7c55639a80c6b52e828ee8eb88ac83da0a81cb/cf-worker/pnpm-lock.yaml#L1220-L1236">pinned by our Wrangler install</a>, a local helper <a href="https://github.com/cloudflare/workers-sdk/blob/d691b651a13f794400c66107fcb1669ed21a59a8/packages/miniflare/src/plugins/artifacts/git-sidecar.ts#L376-L390">routes ref discovery and receive-pack requests</a> to Git. It <a href="https://github.com/cloudflare/workers-sdk/blob/d691b651a13f794400c66107fcb1669ed21a59a8/packages/miniflare/src/plugins/artifacts/git-sidecar.ts#L751-L785">starts a <code>git http-backend</code> process</a> to serve a request. The <a href="https://github.com/cloudflare/workers-sdk/blob/d691b651a13f794400c66107fcb1669ed21a59a8/packages/miniflare/src/plugins/artifacts/git-sidecar.ts#L430-L471">push handler</a> can also read refs before and after the update to track changes. That is the local simulator’s implementation. We have no process-level timing for those steps.</p>
+<p>Git for Agents handles these requests inside a running Node.js server. Three decisions shape the time between receiving the pack and confirming the ref update.</p>
+<h3 id="prepare-the-pack-before-taking-the-write-lock">1. Prepare the pack before taking the write lock</h3>
+<p>A warm repo can <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/http/protocol-v1.ts#L28-L66">advertise its current refs from memory</a>. When the pack arrives, a <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/git/pack-parser.ts#L157-L194">worker pool</a> parses and verifies it. The server resolves any missing delta bases and checks that the new commit can reach the objects it needs using a read snapshot. If a pack encodes an object as a change to one already on the server, fetching that base object may still require an object-store read. All of this happens before the SQLite write transaction starts.</p>
+<p>The snapshot can get stale. Inside the transaction, the writer <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/repo/write-actor.ts#L229-L302">compares the current ref with A</a>. If another push has already moved it, the server rejects the stale update. Moving expensive work outside the transaction still leaves the final decision with the writer.</p>
+<h3 id="one-writer-per-repository">2. Give each repository its own writer</h3>
+<p>Each <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/repo/repo-engine.ts#L130-L163">repo engine</a> owns a SQLite database and a write queue. A push to <code>task-42.git</code> can prepare its pack while another repo is busy. The two updates share CPU, disk and the Node.js event loop, but they do not have to enter a single global queue for ref changes.</p>
+<p>This distinction matters for agents. Sixteen tasks with separate histories can make progress independently. Sixteen agents racing to advance the same branch still have to reconcile conflicting changes.</p>
+<h3 id="commit-small-packs-locally">3. Commit small packs locally before replying</h3>
+<p>A PUT writes an object to the bucket. The <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/repo/repo-engine.ts#L525-L566">placement decision</a> is based on the size of the incoming Git pack. The server measures the compressed bundle, so a one-line edit to a large file can still take the larger path.</p>
+<ul>
+<li><strong>Up to 64 KiB.</strong> The writer stores the pack bytes, object index, commit metadata and ref update in <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/repo/write-actor.ts#L311-L431">one SQLite transaction</a>. SQLite uses <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/repo/sqlite-schema.ts#L49-L54">WAL and <code>synchronous=FULL</code></a>. Once the transaction commits, the server can <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/http/protocol-v1.ts#L308-L318">report success to Git</a>.</li>
+<li><strong>Above 64 KiB.</strong> The server waits for the object store to accept the pack before it commits the SQLite index and ref update. A slow PUT can delay that push directly.</li>
+</ul>
+<p>The small-pack path gives the server a real storage obligation. <strong>The SQLite volume holds acknowledged Git data.</strong> Keep it on persistent storage and back it up alongside the object store. A bucket alone cannot restore your refs or the packs still in SQLite.</p>
+<h2 id="what-happens-on-push-33">What happens on push 33?</h2>
+<p>The <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/config.ts#L43-L53">default thresholds</a> trigger a background flush when one repo holds more than 32 inline packs or more than 2 MiB of them. The server takes a snapshot, <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/repo/repo-engine.ts#L1324-L1422">builds and uploads a combined pack</a>, then <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/repo/write-actor.ts#L462-L498">moves the corresponding object index entries</a> in a later transaction. New pushes can keep arriving during the upload.</p>
+<p>For our tiny edits, the count threshold comes first. Each repo gets two warmups and 40 timed pushes. Push 33 is the <strong>31st timed edit</strong>. It triggers one upload that includes the two warmups. By the end, nine newer packs are still in SQLite.</p><figure class="packs">
+<div class="pack-title"><label for="pack-count">One repo · small pushes</label><output id="current" for="pack-count">42 of 42</output></div>
+<div class="strip" aria-hidden="true">
+<span class="sent"></span><span class="inline"></span><span class="future"></span>
+</div>
+<div class="counters">
+<span><i class="sent"></i><b id="external">33 packs → 1 PUT</b></span>
+<span><i class="inline"></i><b id="held">9 in SQLite</b></span>
+</div>
+<div class="controls" hidden>
+<input type="range" min="1" max="42" value="42" id="pack-count" aria-describedby="explain">
+<div class="presets"><button type="button" data-pos="32">Push 32</button><button type="button" data-pos="33">Push 33</button><button type="button" data-pos="42">Push 42</button></div>
+</div>
+<figcaption id="explain">Each mark represents one tiny pack, including two warmups. This illustration shows placement after any background upload has finished.</figcaption>
+</figure>
+
+<p>That predicts 16 uploads for a 16-repo trial. The original comparison recorded command timings, so we ran a second experiment with upload counters to check that prediction.</p>
+<h2 id="what-if-every-push-had-to-wait-for-a-put">What if every push had to wait for a PUT?</h2>
+<p>We replayed the same commits against Git for Agents alone. We used the same embedded S3 test server and kept the disk cache on. For the immediate-upload variant we set <code>inlinePackThresholdBytes</code> to zero to force every incoming pack through object storage. Then we tested both placement policies with a 100 ms delay before every PUT, including background uploads. The delay is synthetic. It tests sensitivity to write latency without assuming a particular cloud provider or region.</p>
+<p>We ran each combination twice on fresh repos, reversing the order on the second pass. Rates and medians pool 1,280 commands per row. PUT counts cover the 640 timed edits in <strong>one</strong> trial and were identical on both passes.</p>
+<table class="results">
+<thead>
+<tr class="header"><th scope="col">Pack placement</th><th scope="col" class="num">Added per PUT</th><th scope="col" class="num">PUTs per 640 edits</th><th scope="col" class="num">Median push</th><th scope="col" class="num">Pushes/s</th>
+</tr>
+</thead>
+<tbody>
+<tr><td data-label="Pack placement">Inline up to 64 KiB</td><td data-label="Added per PUT" class="num">0 ms</td><td data-label="PUTs per 640 edits" class="num">16</td><td data-label="Median push" class="num">90.4 ms</td><td data-label="Pushes/s" class="num">168.1</td>
+</tr>
+<tr><td data-label="Pack placement">Every pack to S3</td><td data-label="Added per PUT" class="num">0 ms</td><td data-label="PUTs per 640 edits" class="num">640</td><td data-label="Median push" class="num">105.5 ms</td><td data-label="Pushes/s" class="num">143.4</td>
+</tr>
+<tr><td data-label="Pack placement">Inline up to 64 KiB</td><td data-label="Added per PUT" class="num">100 ms</td><td data-label="PUTs per 640 edits" class="num">16</td><td data-label="Median push" class="num">85.9 ms</td><td data-label="Pushes/s" class="num">178.2</td>
+</tr>
+<tr><td data-label="Pack placement">Every pack to S3</td><td data-label="Added per PUT" class="num">100 ms</td><td data-label="PUTs per 640 edits" class="num">640</td><td data-label="Median push" class="num">194.9 ms</td><td data-label="Pushes/s" class="num">79.9</td>
+</tr>
+</tbody>
+</table>
+<p>With a PUT on every push, the median rose by <strong>89.4 ms</strong> and throughput fell by <strong>44%</strong>. With inline packs, the median moved by just 4.5 ms in the other direction. With only two trials per setting, we treat that small reversal as run-to-run variation.</p>
+<p>The storage counters show where the extra waits went. All 16 default repos ended each trial with one external pack and nine inline packs. Across the fleet, the server made <strong>97.5% fewer PUTs</strong> during the timed edits. We stopped each round’s clock when the last Git command exited, let automatic uploads finish, then read the counters before cloning. We subtracted PUTs made during warmup and left the remaining packs in SQLite. All 128 fresh clones across the eight trials passed the history and integrity checks.</p>
+<p>It is easy to confuse two ways of batching writes. The server can commit concurrent pushes to the same repo in one SQLite transaction. In these trials, the largest observed push transaction contained <strong>one push</strong>. The batching we actually measured combined packs for upload, long after the earliest pushes in that batch had returned.</p>
+<p class="note"><strong>Why is the standalone rate higher than 95.1?</strong> The second harness ran the driver and Node server in one process without Wrangler. The comparison used a separate server process with both local backends running. We did not isolate the cause of the baseline change. Compare rows within each experiment. The standalone rates tell us how the Node server responds to slower object writes.</p>
+<p class="sources"><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/inline-packs.mjs">Storage experiment</a> · <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/inline-packs.json">Raw timings and counters</a> · <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/summarize-inline.mjs">Calculations</a></p>
+<h2 id="which-remote-fits-your-agents">Which remote fits your agents?</h2>
+<p>If your scheduler already authorizes access to each task and your agents make frequent small edits, Git for Agents can <a href="../../guides/sandbox-handoff/">create a repo on the first push</a>. A later sandbox can clone that same URL. You operate the <a href="../../guides/git-server-s3/">persistent SQLite volume, S3 bucket and access gateway</a>.</p>
+<p>If you want a managed service with <a href="https://developers.cloudflare.com/artifacts/concepts/repositories/">repo-scoped tokens and server-side forks</a>, Cloudflare Artifacts supplies those directly. An agent starting from a large template might spend more time acquiring its initial workspace than saving edits. Our timer excludes setup, so it cannot tell us which service gets a new agent working sooner.</p>
+<p>For a production decision, replay your own pack sizes from the region where your agents run. Enable the real authorization path on both services. Measure time to the first usable clone, p95 checkpoint time and recovery after the sandbox disappears. For our one-line edit, the sandbox can shut down as soon as Git reports success. By then, SQLite has committed the pack and the new ref. The server can still be uploading packs from earlier checkpoints.</p>
+<h2 id="reproduce-the-results">Reproduce the results</h2>
+<p>The machine had an Apple M4, 16 GB of RAM, macOS, Node.js 24.21.0 and Git 2.39.5. The original <a href="https://github.com/buttercannfly/git-for-agents/blob/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f/src/repo/repo-engine.ts">server revision</a> and the <a href="https://github.com/buttercannfly/git-for-agents/blob/1c7c55639a80c6b52e828ee8eb88ac83da0a81cb/src/repo/repo-engine.ts">follow-up revision</a> have identical server source.</p>
+<p>With Node.js 24, Git 2.32+ and pnpm, start by verifying the published numbers. The two summary commands read local JSON files and require no account or cloud credentials.</p>
+<div class="codebox"><div class="terminal-top">sh</div><pre><code>git clone https://github.com/buttercannfly/git-for-agents.git
+cd git-for-agents
+node docs/benchmarks/summarize.mjs docs/benchmarks/artifacts-1.json \
+  docs/benchmarks/artifacts-2.json
+node docs/benchmarks/summarize-inline.mjs</code></pre></div>
+<p>To run fresh tests, follow the <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md#reproduce-the-local-comparison">two-backend benchmark instructions</a>. After the build, run the storage experiment from the same checkout.</p>
+<div class="codebox"><div class="terminal-top">sh</div><pre><code>results=$(mktemp -d)
+node --no-warnings docs/benchmarks/inline-packs.mjs &gt; &quot;$results/packs.json&quot;
+node docs/benchmarks/summarize-inline.mjs &quot;$results/packs.json&quot;</code></pre></div>
+<p class="next"><a href="../../cloudflare-artifacts-alternative/">Compare hosting and access controls →</a> &nbsp; · &nbsp; <a href="../../#quickstart">Try the sandbox demo</a></p>
+</article>
+</main>
+<footer class="wrap">
+<a class="brand" href="../../"><img src="../../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md">Benchmarks</a>
+<a href="https://github.com/buttercannfly/git-for-agents/issues">Issues</a>
+<a href="../../sitemap.xml">Sitemap</a></div>
+</footer>
+</body>
+</html>

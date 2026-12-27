@@ -10,7 +10,7 @@
 
 [![本机 Git 推送吞吐量。Git for Agents 的 Node.js 版每秒完成 95.1 次推送，Cloudflare Artifacts 本地模拟器每秒完成 18.4 次。](docs/benchmarks/artifacts-local.zh-CN.svg)](docs/benchmarks/README.zh-CN.md#cloudflare-artifacts-本地模拟器)
 
-同一台 Apple M4 上，Git for Agents 的 Node 版使用模拟 S3，未启用鉴权，每秒完成 **95.1 次推送**。[Wrangler 本地模拟器](https://developers.cloudflare.com/artifacts/guides/local-development/)使用仓库令牌，每秒完成 **18.4 次推送**。本次未测 Artifacts 云端吞吐量。
+同一台 Apple M4 上，Git for Agents 的 Node 版使用模拟 S3，未启用鉴权，每秒完成 **95.1 次推送**。[Wrangler 本地模拟器](https://developers.cloudflare.com/artifacts/guides/local-development/)使用仓库令牌，每秒完成 **18.4 次推送**。本次未测 Artifacts 云端吞吐量。[一次小推送要等哪些操作完成？（英文）](https://buttercannfly.github.io/git-for-agents/engineering/git-push-throughput/)
 
 | 部署与使用 | Git for Agents | Cloudflare Artifacts |
 | :-- | :-- | :-- |
