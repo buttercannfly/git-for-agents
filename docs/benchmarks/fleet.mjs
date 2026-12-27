@@ -22,7 +22,8 @@ const git = async (cwd, ...args) =>
 const names = Array.from({ length: 16 }, (_, i) => "t" + i + ".git");
 const rounds = 4,
   steps = 10;
-const both = ["agents", "gitCGI"];
+const artifacts = process.argv.includes("--artifacts");
+const both = ["agents", artifacts ? "artifactsLocal" : "gitCGI"];
 const backend = join(execFileSync("git", ["--exec-path"]).toString().trim(), "git-http-backend");
 const root = process.argv[2] === "serve" ? process.argv[3] : await mkdtemp(join(tmpdir(), "gfa-push-"));
 const remotes = join(root, "remotes");
@@ -34,7 +35,22 @@ const batch = async (fn) => {
 
 async function serve() {
   const { startTestS3Server } = await import("../../dist/verify/git-helper.js");
-  const gfa = await startTestS3Server({ host: "127.0.0.1", dataDir: join(root, "data"), cacheDir: null });
+  const gfa = await startTestS3Server({
+    host: "127.0.0.1",
+    dataDir: join(root, "data"),
+    cacheDir: artifacts ? undefined : null,
+  });
+  if (artifacts) {
+    const { startArtifacts } = await import("../../cf-worker/bench/artifacts-local.mjs");
+    const local = await startArtifacts(root, names);
+    process.once("disconnect", async () => {
+      await Promise.all([local.close(), gfa.close()]);
+      // Wrangler can leave dev-server handles open after dispose().
+      process.exit(0);
+    });
+    process.send({ agents: gfa.baseUrl, artifactsLocal: local.repos });
+    return;
+  }
   // Run the stock Git CGI binary once per HTTP request. Only these tiny test requests are supported.
   const http = createServer(async (req, res) => {
     try {
@@ -95,8 +111,14 @@ async function serve() {
     await gfa.close();
   });
 }
-if (process.argv[2] === "serve") await serve();
-else {
+if (process.argv[2] === "serve") {
+  try {
+    await serve();
+  } catch (error) {
+    console.error("Local benchmark server failed to start", error.message);
+    process.exit(1);
+  }
+} else {
   let server;
   try {
     const report = {
@@ -109,17 +131,29 @@ else {
       steps,
       rounds,
       warmupPushesPerRepo: 2,
-      environment:
-        "Loopback HTTP, no auth. Node SQLite without disk cache + embedded S3 vs bare Git repos with git-http-backend CGI through Node. Same host for client and server.",
+      environment: artifacts
+        ? "Local development only. Git for Agents Node + SQLite, default disk cache, embedded S3, no auth. Cloudflare Artifacts local simulator via Wrangler, repository bearer tokens. Loopback HTTP."
+        : "Loopback HTTP, no auth. Node SQLite without disk cache + embedded S3 vs bare Git repos with git-http-backend CGI through Node. Same host for client and server.",
       samples: [],
       verified: {},
     };
+    if (artifacts) {
+      const { readFile } = await import("node:fs/promises");
+      report.wrangler = JSON.parse(
+        await readFile(
+          new URL("../../cf-worker/node_modules/wrangler/package.json", import.meta.url),
+          "utf8",
+        ),
+      ).version;
+    }
     // Pre-generate deterministic one-line edits. Exclude git commit and initial pushes from timing.
     const oids = await batch(async (name, i) => {
       const dir = join(root, name);
       await git(root, "init", "-q", "-b", "main", dir);
-      await git(root, "init", "-q", "--bare", "-b", "main", join(remotes, name));
-      await git(join(remotes, name), "config", "http.receivepack", "true");
+      if (!artifacts) {
+        await git(root, "init", "-q", "--bare", "-b", "main", join(remotes, name));
+        await git(join(remotes, name), "config", "http.receivepack", "true");
+      }
       let stream = "";
       for (let n = 0; n < rounds * steps + 2; n++) {
         const line = "<h1>Agent " + i + "</h1>\n<p>revision " + n + "</p>\n";
@@ -137,16 +171,34 @@ else {
       assert.equal(ids.length, 2 + rounds * steps);
       return ids;
     });
-    server = fork(new URL(import.meta.url), ["serve", root]);
+    server = fork(new URL(import.meta.url), ["serve", root, ...(artifacts ? ["--artifacts"] : [])], {
+      stdio: ["ignore", "inherit", "inherit", "ipc"],
+      env: { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_LOG: "error" },
+    });
     const [url] = await Promise.race([
       once(server, "message"),
       once(server, "exit").then(() => {
         throw Error("Server exited");
       }),
     ]);
+    // Keep local Artifacts tokens out of argv, Git config files and reports.
+    const remoteGit = async (target, i, args) => {
+      const repo = target === "artifactsLocal" ? url[target][i] : { remote: url[target] + "/" + names[i] };
+      const env = repo.token
+        ? {
+            ...gitEnv,
+            GIT_CONFIG_COUNT: "2",
+            GIT_CONFIG_KEY_0: "http.extraHeader",
+            GIT_CONFIG_VALUE_0: "Authorization: Bearer " + repo.token,
+            GIT_CONFIG_KEY_1: "http.followRedirects",
+            GIT_CONFIG_VALUE_1: "false",
+          }
+        : gitEnv;
+      await cli("git", args(repo.remote), { cwd: join(root, names[i]), env, timeout: 60000 });
+    };
     // Each worker advances its own main branch without waiting on other repos.
     const push = (target, i, n) =>
-      git(join(root, names[i]), "push", "-q", url[target] + "/" + names[i], oids[i][n] + ":refs/heads/main");
+      remoteGit(target, i, (remote) => ["push", "-q", remote, oids[i][n] + ":refs/heads/main"]);
     for (const target of both)
       await batch(async (_, i) => {
         await push(target, i, 0);
@@ -183,7 +235,7 @@ else {
     for (const target of both) {
       const verified = await batch(async (name, i) => {
         const dir = join(root, target + "-" + name);
-        await git(root, "clone", "--bare", "-q", url[target] + "/" + name, dir);
+        await remoteGit(target, i, (remote) => ["clone", "--bare", "-q", remote, dir]);
         const ids = (await git(dir, "rev-list", "--reverse", "main")).split("\n");
         assert.deepEqual(ids, oids[i]);
         await git(dir, "fsck", "--full");

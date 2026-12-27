@@ -1,16 +1,23 @@
 # Git for Agents
 
-**为 AI Agent 设计的高吞吐 Git 服务。** 每个任务一个独立仓库，第一次 `git push` 自动建仓。
+**为 AI Agent 设计的高吞吐、自托管 Git 服务。** 每个任务一个独立仓库，第一次 `git push` 自动建仓。
 
 [English](README.md) · [本地试用](#本地试用) · [性能对比](docs/benchmarks/README.zh-CN.md) · [部署指南](docs/deployment.zh-CN.md)
 
-16 个客户端分别向自己的仓库推送，每次提交只改一个文件。在 Apple M4 上关闭磁盘缓存后，Git for Agents 每秒处理约 **1,840 次小写入**。
+## Git for Agents 与 Cloudflare Artifacts 对比
 
-[![16 仓每秒成功的 receive-pack 请求数。Git for Agents 关闭磁盘缓存 1,839.7，Enroute 1,287.6，Git for Agents 开启磁盘缓存 1,048.3，Gitea 13.4，GitLab 12.3。](docs/benchmarks/throughput.zh-CN.svg)](docs/benchmarks/README.zh-CN.md)
+**本地开发环境实测**　16 个 Git 客户端各写一个仓库，两边推送完全相同的单行改动。每个后端各计时 [1,280 次完整的 `git push`](docs/benchmarks/README.zh-CN.md#cloudflare-artifacts-本地模拟器)。
 
-[这组 Smart HTTP 压测](docs/benchmarks/README.zh-CN.md#smart-http-小写入)连续发起请求 4.5 秒，统计成功的 `git-receive-pack` 请求数。各方案的鉴权和存储配置不同。换成[单仓 32 路并发](docs/benchmarks/README.zh-CN.md#smart-http-小写入)，Enroute 吞吐量最高。
+[![本机 Git 推送吞吐量。Git for Agents 的 Node.js 版每秒完成 95.1 次推送，Cloudflare Artifacts 本地模拟器每秒完成 18.4 次。](docs/benchmarks/artifacts-local.zh-CN.svg)](docs/benchmarks/README.zh-CN.md#cloudflare-artifacts-本地模拟器)
 
-**端到端吞吐量**　16 个本地客户端向每个后端分别发起 [1,280 次完整的 `git push`](docs/benchmarks/README.zh-CN.md#端到端-git-push)。Git for Agents 每秒完成 **82.4 次**，通过 CGI 运行的原生 `git-http-backend` 每秒完成 **43.5 次**。
+同一台 Apple M4 上，Git for Agents 的 Node 版使用模拟 S3，未启用鉴权，每秒完成 **95.1 次推送**。[Wrangler 本地模拟器](https://developers.cloudflare.com/artifacts/guides/local-development/)使用仓库令牌，每秒完成 **18.4 次推送**。本次未测 Artifacts 云端吞吐量。
+
+| 部署与使用 | Git for Agents | Cloudflare Artifacts |
+| :-- | :-- | :-- |
+| 托管方式 | 自行部署 Node.js + S3 或 Workers + R2 | Cloudflare 托管 |
+| 首次推送 | 推送到新地址即可建仓 | 先用 [API 或 Workers 绑定建仓](https://developers.cloudflare.com/artifacts/concepts/repositories/)，再推送 |
+| 访问控制 | 由你的网关鉴权 | [内置仓库级令牌](https://developers.cloudflare.com/artifacts/api/git-protocol/) |
+| 大仓导入 | [Linux 快照实测](docs/benchmarks/README.zh-CN.md#一次推送导入-linux-快照)中，Node 版一次推送写入 90,604 个对象 | [单次上限为 50,000 个对象、64 MiB](https://developers.cloudflare.com/artifacts/platform/limits/) |
 
 ## 每个任务一个仓库
 
@@ -62,13 +69,13 @@ PASS  100/100 repos recovered, 600 matching commits, 100 clean fsck checks
 
 每个仓库独立串行更新引用。如果两个 Agent 从同一个提交出发，同时更新 `main`，后提交的一方需要先拉取最新内容再处理差异。独立任务可以各用一个仓库，共享历史的任务也可以分支协作。
 
-| Cloudflare 实测场景 | 结果 |
+| Git for Agents 在 Cloudflare Workers 上的实测 | 结果 |
 | :-- | :-- |
 | 8 个请求基于同一个旧版本更新 `main` | 1 个成功，7 个因引用过期被拒绝 |
 | 8 个请求分别更新 8 条分支 | 8 个全部成功 |
 | 98 次请求已缓存的完整克隆包 | 命中 98 次，记录到的对象索引读取次数增量为 0 |
 
-[Cloudflare 原始报告](cf-do-report.json) · [如何读这些数据](docs/deployment.zh-CN.md#如何看压测结果) · [交互看板](https://durable-git-bench.pages.dev/)
+[Worker 原始报告](cf-do-report.json) · [如何读这些数据](docs/deployment.zh-CN.md#如何看压测结果) · [Worker 交互看板](https://durable-git-bench.pages.dev/)
 
 ## 部署前须知
 
@@ -78,6 +85,10 @@ PASS  100/100 repos recovered, 600 matching commits, 100 clean fsck checks
 请同时保留 **SQLite 和对象存储**。SQLite 保存引用、对象索引和最近的小包。只有 Node 的可选磁盘缓存可以丢弃。重新克隆能恢复已推送的 Git 历史，未提交文件、密钥和运行中的进程由应用另行管理。
 
 [部署到 Cloudflare](docs/deployment.zh-CN.md#cloudflare) · [运行 Node.js 与 S3](docs/deployment.zh-CN.md#nodejs-与-s3) · [配置说明](docs/deployment.zh-CN.md#配置说明)
+
+## 其他 Git 服务对比
+
+在单独的 [Smart HTTP 压测](docs/benchmarks/README.zh-CN.md#smart-http-小写入)中，Node 版关闭磁盘缓存后，16 个仓库合计每秒处理约 **1,840 次小型 `git-receive-pack` 请求**。详见 [Enroute、Gitea 和 GitLab 对比](docs/benchmarks/README.zh-CN.md#smart-http-小写入)与[原生 Git CGI 对比](docs/benchmarks/README.zh-CN.md#端到端-git-push)。
 
 ## 验证引擎
 

@@ -101,7 +101,7 @@ Both runtimes use five tables. `meta` stores HEAD and schema information, `refs`
 
 ## Reading the benchmarks
 
-The [recorded Cloudflare run](../cf-do-report.json) used a public Worker with an APAC R2 bucket. The median empty-request round trip through the proxy was about 369 ms. Gitea and GitLab ran on localhost. The [dashboard](https://durable-git-bench.pages.dev/) shows different network paths and workloads, so the ratios cannot establish a general speedup.
+The [Git for Agents run](../cf-do-report.json) used our own public Worker with an APAC R2 bucket. For the separate [Cloudflare Artifacts local simulation](benchmarks/README.md#cloudflare-artifacts-local-simulator), see the write benchmarks. The median empty-request round trip through the proxy was about 369 ms. Gitea and GitLab ran on localhost. The [dashboard](https://durable-git-bench.pages.dev/) shows different network paths and workloads, so the ratios cannot establish a general speedup.
 
 | Workload | Observation | How to interpret it |
 | --- | --- | --- |

@@ -7,9 +7,10 @@ const reports = (
   files.length ? files : ["fleet.json", "fleet-repeat.json"].map((name) => new URL(name, import.meta.url))
 ).map((f) => JSON.parse(readFileSync(f)));
 const pooled = {};
+const baseline = reports[0].verified.artifactsLocal ? "artifactsLocal" : "gitCGI";
 for (const [i, r] of reports.entries()) {
   console.log("Run", i + 1, r.started, r.hardware, r.git, r.node, r.commit);
-  for (const target of ["agents", "gitCGI"]) {
+  for (const target of ["agents", baseline]) {
     const a = r.samples.filter((x) => x.target === target);
     const n = r.clients * (r.rounds * r.steps + r.warmupPushesPerRepo);
     assert.deepEqual(r.verified[target], { repos: r.clients, matchingCommits: n, fsckPassed: r.clients });
@@ -38,4 +39,4 @@ function summary(a) {
 }
 console.log("Pooled");
 for (const [target, a] of Object.entries(pooled)) console.log(target, summary(a));
-console.log("Throughput ratio", summary(pooled.agents).perSecond / summary(pooled.gitCGI).perSecond);
+console.log("Throughput ratio", summary(pooled.agents).perSecond / summary(pooled[baseline]).perSecond);

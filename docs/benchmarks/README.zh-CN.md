@@ -1,10 +1,50 @@
 # Git 写入性能对比
 
-[项目首页](../../README.zh-CN.md) · [English](README.md) · [Cloudflare 实测](../deployment.zh-CN.md#如何看压测结果)
+[项目首页](../../README.zh-CN.md) · [English](README.md) · [Git for Agents 的 Workers 实测](../deployment.zh-CN.md#如何看压测结果)
 
-每个任务都往自己的仓库推送时，服务端能接收多少次写入？第一组实验测量更新远端仓库的 HTTP 请求，第二组计时完整的 `git push` 命令。两组都在一台配备 16 GB 内存的 Apple M4 电脑上运行。
+## Cloudflare Artifacts 本地模拟器
+
+**16 个本地 Git 客户端同时向各自的仓库推送，速度如何？** 我们在同一台电脑上分别运行 Git for Agents 的 Node 版和 Cloudflare 官方的 [Wrangler 模拟器](https://developers.cloudflare.com/artifacts/guides/local-development/)。这些结果只反映本地开发环境的表现。
+
+| 本地后端 | 第一次（次/秒） | 第二次（次/秒） | 合并（次/秒） | 中位耗时 | p95 |
+| :-- | --: | --: | --: | --: | --: |
+| Git for Agents · Node.js | 93.0 | 97.3 | **95.1** | 153 ms | 228 ms |
+| Cloudflare Artifacts · Wrangler 模拟器 | 18.2 | 18.6 | **18.4** | 853 ms | 1,015 ms |
+
+[第一次记录](artifacts-1.json) · [第二次记录](artifacts-2.json) · [Git 客户端](fleet.mjs) · [本地绑定](../../cf-worker/bench/artifacts-local.mjs) · [统计脚本](summarize.mjs)
+
+每次测试都在两个后端各建 16 个新仓库。每个客户端先推送两次预热，再进行四轮测试，每轮推送 10 个预先准备好的一行改动。同一个客户端向两边推送的提交序列完全一致。两个后端轮流先测。计时覆盖完整的 `git push` 命令，建仓、签发令牌、创建提交和校验都在计时之外。
+
+两次测试合计，每个后端完成 **1,280 次计时推送**。将推送次数除以各自所有轮次的总耗时（13.46 秒和 69.71 秒）得到合并吞吐量。每次测试结束后，重新克隆所有仓库，按顺序核对每个提交 ID，并执行 `git fsck --full`。两边各通过 32 次克隆校验，含预热在内各核对了 1,344 个提交 ID，全部一致。
+
+- **机器**　Apple M4，16 GB 内存，macOS，Node.js 24.21.0，Git 2.39.5。Git 请求均走本机 HTTP。
+- **Git for Agents**　[Node 版测试代码](https://github.com/buttercannfly/git-for-agents/commit/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f)使用 SQLite、默认开启的磁盘缓存和内置模拟 S3，未接入鉴权网关。
+- **Cloudflare Artifacts**　Wrangler 4.175.0 设置 `remote: false`，数据保存在本机，使用各仓库的 Bearer 令牌。模拟器依赖本机 Git，运行时、存储和鉴权方式与 Node 版不同。
+
+### 本机复测
+
+在项目根目录使用 Node.js 24、pnpm 和 Git 2.32+。第一条命令复算随项目发布的两份记录，其余命令重新测试两次。仓库和令牌均在本机生成，无需 Cloudflare 账号。
+
+```sh
+node docs/benchmarks/summarize.mjs docs/benchmarks/artifacts-1.json docs/benchmarks/artifacts-2.json
+pnpm install --frozen-lockfile
+pnpm --dir cf-worker install --frozen-lockfile
+pnpm build
+results=$(mktemp -d)
+node --no-warnings docs/benchmarks/fleet.mjs --artifacts > "$results/first.json"
+node --no-warnings docs/benchmarks/fleet.mjs --artifacts > "$results/second.json"
+node docs/benchmarks/summarize.mjs "$results/first.json" "$results/second.json"
+```
+
+### 如何看待托管版的性能
+
+我们没有在相同条件下测量线上托管版。Cloudflare 公布的[每仓每 10 秒 2,000 次 Git 请求](https://developers.cloudflare.com/artifacts/platform/limits/)是限流阈值，一次 Git 命令可能发出多个 HTTP 请求。[Archil 的独立云端测试](https://docs.archil.com/reference/benchmarks/git-hosting#throughput)从 AWS us-west-2 发起，50 个客户端合计每秒完成 77.9 次推送，含创建提交的耗时。客户端数量、网络路径和计时范围均与本机测试不同。
+
+Artifacts 提供[仓库级令牌和服务端 fork](https://developers.cloudflare.com/artifacts/concepts/repositories/)，按[操作和存储量](https://developers.cloudflare.com/artifacts/platform/pricing/)计费。使用 Git for Agents 时，你负责维护运行环境、存储和访问控制。[项目的 Workers 实测](../deployment.zh-CN.md#如何看压测结果)使用我们自行部署在 Durable Objects 和 R2 上的 Git 服务。
 
 ## Smart HTTP 小写入
+
+![16 仓每秒成功的 receive-pack 请求数](throughput.zh-CN.svg)
 
 | 方案 | 16 仓，每仓 1 个客户端（请求/秒） | 同场景 p95 | 单仓 32 并发（请求/秒） |
 | :-- | --: | --: | --: |
@@ -14,7 +54,7 @@
 | Gitea CE 28.4.0 | 13.4 | 1,673.0 ms | 19.2 |
 | GitLab CE 19.6.4 | 12.3 | 1,688.1 ms | 18.4 |
 
-[首页对比图](throughput.zh-CN.svg)采用第一列数值。关闭可选磁盘缓存时，Git for Agents 在约 4.5 秒内**成功处理 8,283 次请求，零错误**。默认配置会开启磁盘缓存。Enroute 在多仓测试中的 p95 延迟最低，在单仓测试中的吞吐量最高。每种配置只测了一轮，数据反映短时突发负载下的表现。
+这组独立测试直接发送 HTTP 请求，跳过 Git 启动和远端引用查询。关闭可选磁盘缓存时，Git for Agents 在约 4.5 秒内**成功处理 8,283 次请求，零错误**。默认配置会开启磁盘缓存。Enroute 在多仓测试中的 p95 延迟最低，在单仓测试中的吞吐量最高。每种配置只测了一轮，数据反映短时突发负载下的表现。
 
 - **16 仓并发（W2）**　[压测脚本](../../src/bench/benchmark.ts#L488-L538)先初始化每个仓库，再开始计时。每仓一个客户端连续更新 `main`，每次都以上次推送成功的提交为父提交。
 - **单仓并发（W1）**　[32 个客户端](../../src/bench/benchmark.ts#L417-L485)分别更新同一预热仓库中的不同引用。多个客户端抢写同一分支时的行为见[并发推送](../../README.zh-CN.md#多个-agent-同时推送)。
@@ -58,6 +98,10 @@ node --no-warnings docs/benchmarks/fleet.mjs > "$results/first.json"
 node --no-warnings docs/benchmarks/fleet.mjs > "$results/second.json"
 node docs/benchmarks/summarize.mjs "$results/first.json" "$results/second.json"
 ```
+
+## 一次推送导入 Linux 快照
+
+[首次导入时](../../src/bench/linux-kernel-bench.ts#L431-L456)，关闭磁盘缓存的 Node 版在 4.49 秒内通过**一次 `git push` 写入 90,604 个对象**。[报告](linux-6.12.json)记录了导入后的对象数，重新克隆后也核对了文件树。这是一次成功的推送样本。按 [Artifacts 托管版单次推送上限](https://developers.cloudflare.com/artifacts/platform/limits/)（50,000 个对象、64 MiB），同样数量的对象需要分批推送。其他导入方式有各自的规则。
 
 ## 大仓库的 8 个分支同时推送
 

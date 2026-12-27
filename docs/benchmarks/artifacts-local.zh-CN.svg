@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="190" viewBox="0 0 800 190" role="img" aria-labelledby="title desc" font-family="Arial,Helvetica,PingFang SC,Microsoft YaHei,sans-serif">
+  <title id="title">本地实测 · 16 个客户端，16 个仓库 · 每秒完成的 git push 次数</title>
+  <desc id="desc">Git for Agents (Node.js · SQLite + 模拟 S3) 95.1 · Cloudflare Artifacts (Wrangler 本地模拟器) 18.4</desc>
+  <!-- Aggregate successful commands / total elapsed time from artifacts-1.json and artifacts-2.json. -->
+  <style>
+    @media (max-width: 580px) {
+      .name { font-size: 27px }
+      .config { font-size: 22px }
+      .head { font-size: 25px }
+      .value { font-size: 36px }
+      .bars { transform: translateX(96px) scaleX(.83) }
+    }
+  </style>
+  <defs>
+    <linearGradient id="mint"><stop stop-color="#36b997"/><stop offset="1" stop-color="#7af7cd"/></linearGradient>
+  </defs>
+  <rect width="800" height="190" rx="14" fill="#0c1623"/>
+  <path d="M24 49h752" stroke="#30465b"/>
+  <g fill="none" stroke="#70efc8" stroke-width="2.2">
+    <path d="M29 20v11m13-11c0 9-13 2-13 11"/>
+    <circle cx="29" cy="17" r="3.3"/><circle cx="29" cy="34" r="3.3"/><circle cx="42" cy="17" r="3.3"/>
+  </g>
+  <g class="head" font-size="21">
+    <text x="57" y="33" font-weight="600" fill="#eef5fb">本地实测 · 16 个客户端，16 个仓库</text>
+    <text x="776" y="33" fill="#c9daea" text-anchor="end">每秒完成的 git push 次数</text>
+  </g>
+  <g class="name" font-size="23" font-weight="600">
+    <text x="24" y="82" fill="#72efc8">Git for Agents</text>
+    <text x="24" y="147" fill="#f0f6fc">Cloudflare Artifacts</text>
+  </g>
+  <g class="config" fill="#bbcee0" font-size="18">
+    <text x="24" y="106">Node.js · SQLite + 模拟 S3</text>
+    <text x="24" y="171">Wrangler 本地模拟器</text>
+  </g>
+  <g class="bars">
+    <rect x="283" y="76" width="373" height="19" rx="4" fill="url(#mint)"/>
+    <rect x="283" y="141" width="373" height="19" rx="4" fill="#213246"/>
+    <rect x="283" y="141" width="72.007" height="19" rx="4" fill="#8bbbea"/>
+  </g>
+  <g class="value" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="600" text-anchor="end" font-size="32">
+    <text x="776" y="96" fill="#72efc8">95.1</text>
+    <text x="776" y="161" fill="#f0f6fc">18.4</text>
+  </g>
+</svg>

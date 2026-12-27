@@ -1,10 +1,50 @@
 # Git write benchmarks
 
-[Project README](../../README.md) · [简体中文](README.zh-CN.md) · [Cloudflare results](../deployment.md#reading-the-benchmarks)
+[Project README](../../README.md) · [简体中文](README.zh-CN.md) · [Git for Agents on Workers](../deployment.md#reading-the-benchmarks)
 
-How much can a service accept when every task pushes to its own repo? The first test measures the HTTP request that updates the remote. The second times the whole `git push` command. Both ran locally on an Apple M4 with 16 GB of RAM.
+## Cloudflare Artifacts local simulator
+
+**How fast can 16 local Git clients push to their own repos?** We measured Git for Agents on Node.js and Cloudflare’s [Wrangler simulator](https://developers.cloudflare.com/artifacts/guides/local-development/) on the same machine. This comparison covers the local development experience only.
+
+| Local backend | Run 1 (pushes/s) | Run 2 (pushes/s) | Combined (pushes/s) | Median | p95 |
+| :-- | --: | --: | --: | --: | --: |
+| Git for Agents · Node.js | 93.0 | 97.3 | **95.1** | 153 ms | 228 ms |
+| Cloudflare Artifacts · Wrangler simulator | 18.2 | 18.6 | **18.4** | 853 ms | 1,015 ms |
+
+[Run 1](artifacts-1.json) · [Run 2](artifacts-2.json) · [Git clients](fleet.mjs) · [Local binding](../../cf-worker/bench/artifacts-local.mjs) · [Calculation](summarize.mjs)
+
+Each run started with 16 new repos per backend. Each client pushed two warmups, then ten prebuilt one-line commits per round for four rounds. The same client pushed the same commit sequence to both backends. The backends alternated going first. We timed the entire `git push` command. Provisioning, token issuance, commit creation and verification were outside the timer.
+
+Each backend completed **1,280 timed pushes** across both runs. We divided that count by the sum of each backend’s round times (13.46 s and 69.71 s). Every round was included. After each run we cloned all repos, compared every commit ID in order and ran `git fsck --full`. Each backend passed 32 clone checks and matched 1,344 commit IDs including warmups.
+
+- **Machine** — Apple M4, 16 GB RAM, macOS, Node.js 24.21.0, Git 2.39.5. All Git traffic used loopback HTTP.
+- **Git for Agents** — [Node server revision](https://github.com/buttercannfly/git-for-agents/commit/0aaa95e215ab14d269cfeb17963d290ef4d4ed0f) with SQLite, the default disk cache, embedded S3 test service and no auth gateway.
+- **Cloudflare Artifacts** — Wrangler 4.175.0 with `remote: false`, local persistence and a bearer token for each repo. The simulator uses the machine's Git installation. Its runtime, storage and authentication differ from the Node server.
+
+### Reproduce the local comparison
+
+Run from the project root with Node.js 24, pnpm and Git 2.32+. The first command checks the published results. The rest run two fresh tests. All repos and tokens are local. No Cloudflare account is required.
+
+```sh
+node docs/benchmarks/summarize.mjs docs/benchmarks/artifacts-1.json docs/benchmarks/artifacts-2.json
+pnpm install --frozen-lockfile
+pnpm --dir cf-worker install --frozen-lockfile
+pnpm build
+results=$(mktemp -d)
+node --no-warnings docs/benchmarks/fleet.mjs --artifacts > "$results/first.json"
+node --no-warnings docs/benchmarks/fleet.mjs --artifacts > "$results/second.json"
+node docs/benchmarks/summarize.mjs "$results/first.json" "$results/second.json"
+```
+
+### What about hosted Artifacts?
+
+We have no matched production throughput test. Cloudflare sets a [rate limit of 2,000 Git requests per 10 seconds per repo](https://developers.cloudflare.com/artifacts/platform/limits/). A single Git command can issue several HTTP requests. [Archil’s separate hosted benchmark](https://docs.archil.com/reference/benchmarks/git-hosting#throughput) measured 77.9 pushes/s across 50 clients from AWS us-west-2, including commit creation. The client count, network path and timing window differ from this test.
+
+For a managed service, Artifacts provides [repo tokens and server-side forks](https://developers.cloudflare.com/artifacts/concepts/repositories/) and [bills for operations and storage](https://developers.cloudflare.com/artifacts/platform/pricing/). With Git for Agents you operate the runtime, storage and access controls. The [Workers measurements](../deployment.md#reading-the-benchmarks) cover our own Git server running on Durable Objects and R2.
 
 ## Small writes over Smart HTTP
+
+![Successful receive-pack requests per second across 16 repositories](throughput.svg)
 
 | Backend | 16 repos, 1 writer each (req/s) | Same test, p95 | 1 repo, 32 writers (req/s) |
 | :-- | --: | --: | --: |
@@ -14,7 +54,7 @@ How much can a service accept when every task pushes to its own repo? The first 
 | Gitea CE 28.4.0 | 13.4 | 1,673.0 ms | 19.2 |
 | GitLab CE 19.6.4 | 12.3 | 1,688.1 ms | 18.4 |
 
-The [README chart](throughput.svg) shows the first numeric column. With the optional disk cache disabled, Git for Agents accepted **8,283 requests with zero errors** in about 4.5 seconds. The cache is on by default. Enroute had the lowest p95 in that workload and accepted the most writes in the single-repo test. One run per configuration gives us a snapshot of a short burst.
+This separate protocol test sends HTTP requests directly, skipping Git startup and ref discovery. With the optional disk cache disabled, Git for Agents accepted **8,283 requests with zero errors** in about 4.5 seconds. The cache is on by default. Enroute had the lowest p95 in that workload and accepted the most writes in the single-repo test. One run per configuration gives us a snapshot of a short burst.
 
 - **16 repos (W2)** — The [driver](../../src/bench/benchmark.ts#L488-L538) seeds each repo before timing. One client per repo updates `main`, using the last successful commit as the next parent.
 - **1 repo (W1)** — [32 clients](../../src/bench/benchmark.ts#L417-L485) update separate refs in a warm repo. For races on the same branch see [concurrent pushes](../../README.md#when-agents-push-at-the-same-time).
@@ -58,6 +98,10 @@ node --no-warnings docs/benchmarks/fleet.mjs > "$results/first.json"
 node --no-warnings docs/benchmarks/fleet.mjs > "$results/second.json"
 node docs/benchmarks/summarize.mjs "$results/first.json" "$results/second.json"
 ```
+
+## Linux import in one push
+
+In the [initial import](../../src/bench/linux-kernel-bench.ts#L431-L456), the Node server with disk cache off recorded **90,604 objects from one `git push`** in 4.49 seconds. The [report](linux-6.12.json) records the object count after import and verifies the tree on a fresh clone. This is one successful example. The [hosted Artifacts limit](https://developers.cloudflare.com/artifacts/platform/limits/) of 50,000 objects and 64 MiB per push would require splitting a push of that object count. Other import methods have their own rules.
 
 ## Eight branches in a large repo
 

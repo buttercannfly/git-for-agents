@@ -1,16 +1,23 @@
 # Git for Agents
 
-**High-throughput Git storage for AI agents.** Each task gets its own remote on the first push.
+**High-throughput, self-hosted Git for AI agents.** Give each task its own remote on the first push.
 
 [简体中文](README.zh-CN.md) · [Quickstart](#try-it-locally) · [Benchmarks](docs/benchmarks/README.md) · [Deploy](docs/deployment.md)
 
-Git for Agents accepted **1,840 small writes/s** across 16 repos on an Apple M4 with the disk cache off. Each client sent single-file commits to its own repo over Git Smart HTTP.
+## Git for Agents vs. Cloudflare Artifacts
 
-[![Successful receive-pack requests per second across 16 repos. Git for Agents with disk cache off 1,839.7, Enroute 1,287.6, Git for Agents with disk cache on 1,048.3, Gitea 13.4, GitLab 12.3.](docs/benchmarks/throughput.svg)](docs/benchmarks/README.md)
+**Local development** · 16 Git clients pushed the same one-line edits to 16 separate repositories. We timed [1,280 complete `git push` commands per backend](docs/benchmarks/README.md#cloudflare-artifacts-local-simulator).
 
-The [4.5-second test](docs/benchmarks/README.md#small-writes-over-smart-http) counted successful `git-receive-pack` requests. Authentication and storage varied by backend. Enroute led the [single-repo test](docs/benchmarks/README.md#small-writes-over-smart-http) with 32 concurrent writers.
+[![Local git push throughput. Git for Agents on Node.js completed 95.1 pushes/s. The Cloudflare Artifacts local simulator completed 18.4 pushes/s.](docs/benchmarks/artifacts-local.svg)](docs/benchmarks/README.md#cloudflare-artifacts-local-simulator)
 
-**End-to-end throughput.** We timed [1,280 full `git push` commands per backend](docs/benchmarks/README.md#end-to-end-git-push) with 16 local clients. Git for Agents completed **82.4 pushes/s** versus **43.5** for stock `git-http-backend` via CGI.
+On the same Apple M4, Git for Agents handled **95.1 pushes/s** with a local S3 test server and no auth gateway. The [Wrangler simulator](https://developers.cloudflare.com/artifacts/guides/local-development/) handled **18.4 pushes/s** with repo tokens. We did not benchmark the hosted Artifacts service.
+
+| Deployment | Git for Agents | Cloudflare Artifacts |
+| :-- | :-- | :-- |
+| Hosting | Run Node.js + S3 or Workers + R2 | Managed by Cloudflare |
+| First push | Push to a new URL to create the repo | [Create a repo](https://developers.cloudflare.com/artifacts/concepts/repositories/) via API or Workers binding, then push |
+| Access | Your gateway enforces permissions | [Built-in per-repo tokens](https://developers.cloudflare.com/artifacts/api/git-protocol/) |
+| Large imports | [90,604 objects in one push](docs/benchmarks/README.md#linux-import-in-one-push) in a Node.js test | [50,000 objects and 64 MiB per push](https://developers.cloudflare.com/artifacts/platform/limits/) |
 
 ## One remote per task
 
@@ -62,13 +69,13 @@ See the [Node write path](src/repo/repo-engine.ts), [Worker routing](cf-worker/s
 
 Each repo serializes ref updates independently. If two agents start from the same commit and race to update `main`, the rejected client must fetch the new tip and reconcile its work. Give independent tasks their own repo IDs, or use different branches when agents share history.
 
-| Recorded Cloudflare test | Result |
+| Git for Agents on Cloudflare Workers | Result |
 | :-- | :-- |
 | Eight pushes based on the same old `main` tip | 1 accepted, 7 stale updates rejected |
 | Eight pushes to eight separate branches | 8 accepted |
 | 98 requests for a cached full-clone pack | 98 cache hits, zero additional object-index reads recorded |
 
-[Raw Cloudflare report](cf-do-report.json) · [Benchmark notes](docs/deployment.md#reading-the-benchmarks) · [Interactive dashboard (Chinese)](https://durable-git-bench.pages.dev/)
+[Raw Worker results](cf-do-report.json) · [Benchmark notes](docs/deployment.md#reading-the-benchmarks) · [Worker dashboard (Chinese)](https://durable-git-bench.pages.dev/)
 
 ## Before you deploy
 
@@ -78,6 +85,10 @@ Each repo serializes ref updates independently. If two agents start from the sam
 Keep **both SQLite and object storage**. SQLite holds refs, object indexes and recent small packs. Only the optional Node disk cache is disposable. A fresh clone restores pushed Git history. Your app handles uncommitted files, secrets and running processes.
 
 [Cloudflare deployment](docs/deployment.md#cloudflare) · [Node.js and S3](docs/deployment.md#nodejs-and-s3) · [Configuration](docs/deployment.md#configuration)
+
+## Other Git servers
+
+In a separate [Smart HTTP test](docs/benchmarks/README.md#small-writes-over-smart-http), the Node server accepted **1,840 small `git-receive-pack` requests/s** across 16 repos with its disk cache off. See [Enroute, Gitea and GitLab results](docs/benchmarks/README.md#small-writes-over-smart-http) and the [Git CGI comparison](docs/benchmarks/README.md#end-to-end-git-push).
 
 ## Verify the engine
 

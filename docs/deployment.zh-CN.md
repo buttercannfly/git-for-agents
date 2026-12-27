@@ -101,7 +101,7 @@ DATA_DIR="$PWD/.data" CACHE_DIR=none pnpm start
 
 ## 如何看压测结果
 
-[Cloudflare 实测报告](../cf-do-report.json)使用公网 Worker 和位于亚太地区的 R2 桶。经过代理的空请求往返时间中位数约为 369 ms。Gitea 和 GitLab 则运行在本机。[交互看板](https://durable-git-bench.pages.dev/)中各组网络路径和负载不同，不能据此推断通用的性能倍数。
+[Git for Agents 的 Workers 实测](../cf-do-report.json)使用我们部署的公网 Worker 和位于亚太地区的 R2 桶。另见独立的 [Cloudflare Artifacts 本地模拟器对比](benchmarks/README.zh-CN.md#cloudflare-artifacts-本地模拟器)。经过代理的空请求往返时间中位数约为 369 ms。Gitea 和 GitLab 则运行在本机。[交互看板](https://durable-git-bench.pages.dev/)中各组网络路径和负载不同，不能据此推断通用的性能倍数。
 
 | 负载 | 实测结果 | 统计口径 |
 | --- | --- | --- |
