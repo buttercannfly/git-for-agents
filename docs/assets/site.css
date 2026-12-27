@@ -40,6 +40,9 @@ nav a,.actions a,.brand,footer a{text-decoration:none}
 .label,.eyebrow{font-size:12px;font-weight:650;letter-spacing:.105em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
 .eyebrow{display:flex;align-items:center;gap:9px}
 .eyebrow:before{content:"";height:2px;width:24px;background:#079673}
+.benchmark-link{display:inline-flex;align-items:baseline;gap:.65em;flex-wrap:wrap;row-gap:0;font-size:14px;text-decoration:none;margin-top:24px}
+.benchmark-link>span{color:var(--body);border-right:1px solid #bdcec4;padding-right:.65em;line-height:1.1}
+.benchmark-link strong{font-weight:600}
 .terminal,pre,.codebox{color:#f3faf9;background:var(--dark);border-radius:14px}
 .terminal{position:relative;box-shadow:0 22px 35px -24px #113d3680,0 0 0 1px #132f29;isolation:isolate;font-size:16px}
 .terminal:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:radial-gradient(ellipse at top right,#0d775b52,transparent 70%),radial-gradient(#64958235 1px,transparent 1px) 0 0 / 17px 17px}
@@ -120,6 +123,7 @@ footer .brand img{width:27px;height:27px}
  .hero h1{font-size:clamp(38px,10.7vw,60px)}
  .hero .intro p{margin:17px 0 20px}
  .hero .eyebrow{margin-bottom:13px}
+ .benchmark-link{font-size:13px;margin-top:20px}
  .timeline{padding:24px 18px}
  .step+.step{margin-top:24px}
  .step:not(:last-child):after{bottom:-22px}
@@ -140,4 +144,8 @@ footer .brand img{width:27px;height:27px}
  .actions{font-size:14px}
  .cmd{font-size:12px;gap:6px}
  .meter dt{font-size:14px}
+}
+@media(max-width:375px){
+ .benchmark-link{flex-direction:column;gap:4px}
+ .benchmark-link>span{border:0;padding:0}
 }
