@@ -1,8 +1,8 @@
 # Git for Agents
 
-**为 AI Agent 设计的高吞吐、自托管 Git 服务。** 每个任务一个独立仓库，第一次 `git push` 自动建仓。
+**面向 AI 编程智能体的高吞吐、自托管 Git 服务器。** 每个任务一个独立仓库，第一次 `git push` 自动建仓。
 
-[English](README.md) · [本地试用](#本地试用) · [性能对比](docs/benchmarks/README.zh-CN.md) · [部署指南](docs/deployment.zh-CN.md)
+[中文网站](https://buttercannfly.github.io/git-for-agents/zh-cn/) · [English](README.md) · [本地试用](#本地试用) · [性能对比](docs/benchmarks/README.zh-CN.md) · [部署指南](docs/deployment.zh-CN.md)
 
 ## Git for Agents 与 Cloudflare Artifacts 对比
 
@@ -19,15 +19,17 @@
 | 访问控制 | 由你的网关鉴权 | [内置仓库级令牌](https://developers.cloudflare.com/artifacts/api/git-protocol/) |
 | 大仓导入 | [Linux 快照实测](docs/benchmarks/README.zh-CN.md#一次推送导入-linux-快照)中，Node 版一次推送写入 90,604 个对象 | [单次上限为 50,000 个对象、64 MiB](https://developers.cloudflare.com/artifacts/platform/limits/) |
 
+如果你在找 [Cloudflare Artifacts 的自托管替代方案](https://buttercannfly.github.io/git-for-agents/cloudflare-artifacts-alternative/)，可以进一步比较权限管理、存储和推送限制。
+
 ## 每个任务一个仓库
 
-给沙箱分配一个地址，例如 `/task-42.git`，就能用标准 Git 推送代码，无需单独调用建仓 API。沙箱释放后，新沙箱克隆同一地址，就可以从上次推送的提交继续开发。
+要[跨沙箱保留 Agent 的代码](https://buttercannfly.github.io/git-for-agents/guides/sandbox-handoff/)，可以给每个任务分配一个地址，例如 `/task-42.git`，就能用标准 Git 推送代码，无需单独调用建仓 API。沙箱释放后，新沙箱克隆同一地址，就可以从上次推送的提交继续开发。
 
 ![沙箱 A 把提交 2d84bc8 推送到 task-42.git，沙箱 B 克隆后取回同一个提交。](docs/handoff.svg)
 
 每个仓库都有独立的 SQLite 数据库和写入队列。小包先留在 SQLite，攒够一批再上传。在[存储实验](#同样是-500-次推送)中，**100 个仓库各推送 5 次小改动，编辑阶段新增的 S3 PUT 请求总数为 0**。
 
-这套 TypeScript 服务端可以自托管在 **Node.js + S3** 或 **Cloudflare Workers + Durable Objects + R2** 上，两种部署方式都支持 Git Smart HTTP v1/v2。
+这套 TypeScript 服务端可以自托管在 [Node.js、SQLite 和 S3](https://buttercannfly.github.io/git-for-agents/guides/git-server-s3/) 或 [Cloudflare Workers、Durable Objects 和 R2](https://buttercannfly.github.io/git-for-agents/guides/git-server-cloudflare-workers/) 上，两种部署方式都支持 Git Smart HTTP v1/v2。
 
 ## 本地试用
 
@@ -40,7 +42,9 @@ pnpm install --frozen-lockfile
 pnpm demo
 ```
 
-脚本先推送 **100 个项目**，每个项目再保存五版，然后删除原工作区。保留 SQLite 和对象存储数据，重启 Git 服务后，脚本将每个仓库克隆到新目录，逐一核对提交 ID 和工作区内容。
+想先快速跑一遍，可以用 `pnpm demo 2 2` 恢复两个仓库，核对六个提交。
+
+默认情况下，脚本先推送 **100 个项目**，每个项目再保存五版，然后删除原工作区。保留 SQLite 和对象存储数据，重启 Git 服务后，脚本将每个仓库克隆到新目录，逐一核对提交 ID 和工作区内容。
 
 ```text
 PASS  100/100 repos recovered, 600 matching commits, 100 clean fsck checks
@@ -75,7 +79,7 @@ PASS  100/100 repos recovered, 600 matching commits, 100 clean fsck checks
 | 8 个请求分别更新 8 条分支 | 8 个全部成功 |
 | 98 次请求已缓存的完整克隆包 | 命中 98 次，记录到的对象索引读取次数增量为 0 |
 
-[Worker 原始报告](cf-do-report.json) · [如何读这些数据](docs/deployment.zh-CN.md#如何看压测结果) · [Worker 交互看板](https://durable-git-bench.pages.dev/)
+[Worker 原始报告](cf-do-report.json) · [如何读这些数据](docs/deployment.zh-CN.md#如何看压测结果) · [Worker 交互看板](https://buttercannfly.github.io/git-for-agents/benchmarks/workers/)
 
 ## 部署前须知
 

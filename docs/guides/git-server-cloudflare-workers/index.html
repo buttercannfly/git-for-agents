@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run a Git server on Cloudflare Workers and R2 | Git for Agents</title>
+<meta name="description" content="Use a Durable Object per Git repository and R2 for pack storage. Try a local push with Wrangler, then prepare access controls and bindings for deployment.">
+<link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/guides/git-server-cloudflare-workers/">
+
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+<meta name="theme-color" content="#0a3c34">
+<meta property="og:site_name" content="Git for Agents">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Run a Git server on Cloudflare Workers and R2 | Git for Agents">
+<meta property="og:description" content="Use a Durable Object per Git repository and R2 for pack storage. Try a local push with Wrangler, then prepare access controls and bindings for deployment.">
+<meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/guides/git-server-cloudflare-workers/">
+<meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Git for Agents · Self-hosted Git for coding agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Run a Git server on Cloudflare Workers and R2 | Git for Agents">
+<meta name="twitter:description" content="Use a Durable Object per Git repository and R2 for pack storage. Try a local push with Wrangler, then prepare access controls and bindings for deployment.">
+<meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Run a Git server on Cloudflare Workers and R2 | Git for Agents",
+  "url": "https://buttercannfly.github.io/git-for-agents/guides/git-server-cloudflare-workers/",
+  "description": "Use a Durable Object per Git repository and R2 for pack storage. Try a local push with Wrangler, then prepare access controls and bindings for deployment.",
+  "inLanguage": "en",
+  "image": "https://buttercannfly.github.io/git-for-agents/assets/social.png",
+  "headline": "Run a Git server on Cloudflare Workers with Durable Objects and R2",
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "Git for Agents",
+    "codeRepository": "https://github.com/buttercannfly/git-for-agents"
+  }
+}
+</script>
+
+</head>
+<body>
+<nav class="wrap" aria-label="Main">
+<a class="brand" href="../../"><img src="../../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div class="links"><a href="../../#quickstart">Quickstart</a>
+<a href="../../cloudflare-artifacts-alternative/">Compare</a>
+<a href="../../#guides">Guides</a>
+<a href="../../zh-cn/" lang="zh-CN">简体中文</a>
+<a class="btn light" href="https://github.com/buttercannfly/git-for-agents">GitHub <span aria-hidden="true">↗</span></a></div>
+</nav>
+<main>
+<article>
+<p class="crumb"><a href="../../">Git for Agents</a> &nbsp;/&nbsp; <a href="../../#guides">Guides</a></p>
+<h1>Run a Git server on Cloudflare Workers with Durable Objects and R2</h1>
+<p class="lead">Run Git for Agents on a Cloudflare Worker. Each repository maps to a Durable Object with its own SQLite database and write queue. R2 stores large packs, merged batches of small pushes and cached clone packs.</p>
+<p class="note">This deployment runs your copy of the Git for Agents server. Cloudflare Artifacts is a separate managed product. <a href="../../cloudflare-artifacts-alternative/">Compare the two approaches</a>.</p>
+<h2>1. Test on localhost with Wrangler</h2>
+<p>Install Git 2.28+, Node.js 24 and pnpm. Wrangler provides local Durable Objects and R2. No Cloudflare account is needed for this step.</p>
+<pre><code>git clone https://github.com/buttercannfly/git-for-agents.git
+cd git-for-agents
+cd cf-worker
+pnpm install --frozen-lockfile
+pnpm dev --local --ip 127.0.0.1</code></pre>
+<p>Leave the Worker running. In a second terminal, use a fresh task URL for your first push.</p>
+<pre><code>work=$(mktemp -d)
+remote="http://127.0.0.1:18787/task-$(basename "$work").git"
+
+git init -q -b main "$work/a"
+printf 'draft\n' &gt; "$work/a/plan.md"
+git -C "$work/a" add plan.md
+git -C "$work/a" -c user.name=Agent -c user.email=agent@example.invalid commit -qm "Save draft"
+git -C "$work/a" push "$remote" HEAD:refs/heads/main
+saved=$(git -C "$work/a" rev-parse HEAD)
+git clone "$remote" "$work/b"
+restored=$(git -C "$work/b" rev-parse HEAD)
+test "$saved" = "$restored" &amp;&amp; echo "Commit matches"
+git -C "$work/b" fsck --full
+cat "$work/b/plan.md"</code></pre>
+<p>You should see <code>Commit matches</code> and <code>draft</code>. Wrangler stores its local state under <code>cf-worker/.wrangler</code>. These test repos stay on your machine.</p>
+<h2>2. Configure your own storage</h2>
+<p>In <a href="https://github.com/buttercannfly/git-for-agents/blob/main/cf-worker/wrangler.jsonc">wrangler.jsonc</a>, change the Worker name and R2 bucket name to your own. Preserve the <code>REPO_DO</code> Durable Object binding, the SQLite migration and the <code>R2</code> bucket binding. The checked-in deployment names belong to the project demo.</p>
+<p>For each repo, preserve both the Durable Object and R2 data. SQLite holds the current refs, object indexes and small packs that have yet to be uploaded.</p>
+<h2>3. Protect the origin before deployment</h2>
+<p>The example server has no built-in repository authentication. Put per-repo access checks in front of reads and writes, restrict <code>/_admin</code> to operators and account for all routes to the origin, including the default Worker hostname.</p>
+<p>Once access controls are in place, follow the <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.md#cloudflare">deployment commands</a>. Test the largest initial push and first full clone you expect against your runtime limits. For a server on your own hardware, see the <a href="../git-server-s3/">Node.js and S3 setup</a>.</p>
+<p class="next"><a href="https://github.com/buttercannfly/git-for-agents">View the source on GitHub ↗</a> &nbsp; · &nbsp; <a href="../../#quickstart">Run the local demo</a></p>
+</article>
+</main>
+<footer class="wrap">
+<a class="brand" href="../../"><img src="../../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md">Benchmarks</a>
+<a href="https://github.com/buttercannfly/git-for-agents/issues">Issues</a>
+<a href="../../sitemap.xml">Sitemap</a></div>
+</footer>
+</body>
+</html>

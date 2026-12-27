@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-host a Git server with SQLite and S3 | Git for Agents</title>
+<meta name="description" content="Run the Node.js Git server with an S3-compatible bucket. Configure storage, push your first repo and learn which SQLite data to back up alongside the bucket.">
+<link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/guides/git-server-s3/">
+
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+<meta name="theme-color" content="#0a3c34">
+<meta property="og:site_name" content="Git for Agents">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Self-host a Git server with SQLite and S3 | Git for Agents">
+<meta property="og:description" content="Run the Node.js Git server with an S3-compatible bucket. Configure storage, push your first repo and learn which SQLite data to back up alongside the bucket.">
+<meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/guides/git-server-s3/">
+<meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Git for Agents · Self-hosted Git for coding agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Self-host a Git server with SQLite and S3 | Git for Agents">
+<meta name="twitter:description" content="Run the Node.js Git server with an S3-compatible bucket. Configure storage, push your first repo and learn which SQLite data to back up alongside the bucket.">
+<meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Self-host a Git server with SQLite and S3 | Git for Agents",
+  "url": "https://buttercannfly.github.io/git-for-agents/guides/git-server-s3/",
+  "description": "Run the Node.js Git server with an S3-compatible bucket. Configure storage, push your first repo and learn which SQLite data to back up alongside the bucket.",
+  "inLanguage": "en",
+  "image": "https://buttercannfly.github.io/git-for-agents/assets/social.png",
+  "headline": "How to host a Git server with SQLite and S3",
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "Git for Agents",
+    "codeRepository": "https://github.com/buttercannfly/git-for-agents"
+  }
+}
+</script>
+
+</head>
+<body>
+<nav class="wrap" aria-label="Main">
+<a class="brand" href="../../"><img src="../../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div class="links"><a href="../../#quickstart">Quickstart</a>
+<a href="../../cloudflare-artifacts-alternative/">Compare</a>
+<a href="../../#guides">Guides</a>
+<a href="../../zh-cn/" lang="zh-CN">简体中文</a>
+<a class="btn light" href="https://github.com/buttercannfly/git-for-agents">GitHub <span aria-hidden="true">↗</span></a></div>
+</nav>
+<main>
+<article>
+<p class="crumb"><a href="../../">Git for Agents</a> &nbsp;/&nbsp; <a href="../../#guides">Guides</a></p>
+<h1>How to host a Git server with SQLite and S3</h1>
+<p class="lead">Git for Agents serves Git Smart HTTP from a Node.js process. It keeps a SQLite database per repository and stores larger Git packs in an S3-compatible bucket. You need persistent storage for both.</p>
+<h2>1. Build the server</h2>
+<p>Use Node.js 24 or 22.19+, pnpm and Git 2.28+. For a local walkthrough without a bucket, run the <a href="../../#quickstart">temporary S3 demo</a> instead.</p>
+<pre><code>git clone https://github.com/buttercannfly/git-for-agents.git
+cd git-for-agents
+pnpm install --frozen-lockfile
+pnpm build</code></pre>
+<h2>2. Connect a bucket</h2>
+<p>Use an existing test bucket and a writable, persistent data directory. Supply the following variables through your service environment. Keep the credentials out of Git and shell history.</p>
+<table><thead><tr><th scope="col">Setting</th><th scope="col">What to provide</th></tr></thead><tbody>
+<tr><th scope="row"><code>S3_ENDPOINT</code></th><td>Base URL of the S3-compatible service.</td></tr>
+<tr><th scope="row"><code>S3_BUCKET</code></th><td>The bucket for Git packs.</td></tr>
+<tr><th scope="row"><code>S3_ACCESS_KEY_ID</code> and <code>S3_SECRET_ACCESS_KEY</code></th><td>Credentials for the server to use that bucket.</td></tr>
+<tr><th scope="row"><code>S3_REGION</code></th><td>Signing region. Defaults to <code>us-east-1</code>.</td></tr>
+</tbody></table>
+<p>The server uses path-style bucket URLs by default. For virtual-hosted addressing, set <code>S3_FORCE_PATH_STYLE=false</code>. See the <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.md#configuration">full configuration table</a>.</p>
+<h2>3. Start on loopback</h2>
+<pre><code>DATA_DIR="$PWD/.data" HOST=127.0.0.1 PORT=8787 pnpm start</code></pre>
+<p>In a second terminal, check readiness. The next example creates a test repository in your configured storage.</p>
+<pre><code>curl -fsS http://127.0.0.1:8787/healthz</code></pre>
+<pre><code>work=$(mktemp -d)
+remote="http://127.0.0.1:8787/task-$(basename "$work").git"
+
+git init -q -b main "$work/a"
+printf 'draft\n' &gt; "$work/a/plan.md"
+git -C "$work/a" add plan.md
+git -C "$work/a" -c user.name=Agent -c user.email=agent@example.invalid commit -qm "Save draft"
+git -C "$work/a" push "$remote" HEAD:refs/heads/main
+saved=$(git -C "$work/a" rev-parse HEAD)
+git clone "$remote" "$work/b"
+restored=$(git -C "$work/b" rev-parse HEAD)
+test "$saved" = "$restored" &amp;&amp; echo "Commit matches"
+git -C "$work/b" fsck --full
+cat "$work/b/plan.md"</code></pre>
+<p>The push creates a new remote. The clone checks the commit ID and runs <code>git fsck</code>. The two local workspaces stay in the temporary directory.</p>
+<h2>4. Decide what to persist</h2>
+<p><strong>Keep the SQLite files and the bucket together.</strong> The database holds refs, object indexes and recent small packs. Each incoming pack up to 64 KiB can stay in SQLite until the server batches it with others. Back up the database and object store at a consistent point in time. The optional disk cache is disposable.</p>
+<p>Route writes for a given repository to one owner. Each process has its own write queue. Before exposing the service, check access to Git reads and writes at the gateway and keep <code>/_admin</code> private. Review the <a href="https://github.com/buttercannfly/git-for-agents/blob/main/src/server.ts">Node entry point</a> and <a href="https://github.com/buttercannfly/git-for-agents/blob/main/src/config.ts">engine defaults</a>.</p>
+<p class="next"><a href="https://github.com/buttercannfly/git-for-agents">View the source on GitHub ↗</a> &nbsp; · &nbsp; <a href="../../#quickstart">Run the local demo</a></p>
+</article>
+</main>
+<footer class="wrap">
+<a class="brand" href="../../"><img src="../../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md">Benchmarks</a>
+<a href="https://github.com/buttercannfly/git-for-agents/issues">Issues</a>
+<a href="../../sitemap.xml">Sitemap</a></div>
+</footer>
+</body>
+</html>

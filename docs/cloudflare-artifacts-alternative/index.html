@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A self-hosted Cloudflare Artifacts alternative | Git for Agents</title>
+<meta name="description" content="Compare Git for Agents with Cloudflare Artifacts for coding sandboxes. Check provisioning, access control, storage, push limits and a reproducible local Git benchmark.">
+<link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/cloudflare-artifacts-alternative/">
+
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<meta name="theme-color" content="#0a3c34">
+<meta property="og:site_name" content="Git for Agents">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="A self-hosted Cloudflare Artifacts alternative | Git for Agents">
+<meta property="og:description" content="Compare Git for Agents with Cloudflare Artifacts for coding sandboxes. Check provisioning, access control, storage, push limits and a reproducible local Git benchmark.">
+<meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/cloudflare-artifacts-alternative/">
+<meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Git for Agents · Self-hosted Git for coding agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A self-hosted Cloudflare Artifacts alternative | Git for Agents">
+<meta name="twitter:description" content="Compare Git for Agents with Cloudflare Artifacts for coding sandboxes. Check provisioning, access control, storage, push limits and a reproducible local Git benchmark.">
+<meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "A self-hosted Cloudflare Artifacts alternative | Git for Agents",
+  "url": "https://buttercannfly.github.io/git-for-agents/cloudflare-artifacts-alternative/",
+  "description": "Compare Git for Agents with Cloudflare Artifacts for coding sandboxes. Check provisioning, access control, storage, push limits and a reproducible local Git benchmark.",
+  "inLanguage": "en",
+  "image": "https://buttercannfly.github.io/git-for-agents/assets/social.png",
+  "headline": "A self-hosted alternative to Cloudflare Artifacts",
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "Git for Agents",
+    "codeRepository": "https://github.com/buttercannfly/git-for-agents"
+  }
+}
+</script>
+
+</head>
+<body>
+<nav class="wrap" aria-label="Main">
+<a class="brand" href="../"><img src="../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div class="links"><a href="../#quickstart">Quickstart</a>
+<a href="../cloudflare-artifacts-alternative/" aria-current="page">Compare</a>
+<a href="../#guides">Guides</a>
+<a href="../zh-cn/" lang="zh-CN">简体中文</a>
+<a class="btn light" href="https://github.com/buttercannfly/git-for-agents">GitHub <span aria-hidden="true">↗</span></a></div>
+</nav>
+<main>
+<article>
+<p class="crumb"><a href="../">Git for Agents</a> &nbsp;/&nbsp; <a href="../#guides">Guides</a></p>
+<h1>A self-hosted alternative to Cloudflare Artifacts</h1>
+<p class="lead">Git for Agents is a self-hosted Cloudflare Artifacts alternative for teams that want to choose where Git data lives. Both support standard Git clients. The main difference is who runs the remote and manages repository access.</p>
+<h2>Which one fits your platform?</h2>
+<p>Choose Git for Agents if your scheduler already handles tenant access and you want a new URL to accept its first push immediately. Choose managed Artifacts if you want Cloudflare to issue repo tokens, provide server-side forks and operate the storage service.</p>
+<table>
+<thead><tr><th scope="col">Task</th><th scope="col">Git for Agents</th><th scope="col">Cloudflare Artifacts</th></tr></thead>
+<tbody>
+<tr><th scope="row">Create</th><td>Push to a fresh repo URL.</td><td>Call a <a href="https://developers.cloudflare.com/artifacts/concepts/repositories/">Workers binding or REST API</a> to get a remote.</td></tr>
+<tr><th scope="row">Authorize</th><td>Your gateway checks access to each repo.</td><td>Use <a href="https://developers.cloudflare.com/artifacts/api/git-protocol/">scoped Git tokens</a>.</td></tr>
+<tr><th scope="row">Store</th><td>SQLite with S3 on Node.js, or Durable Objects with R2.</td><td>Cloudflare manages persistence.</td></tr>
+<tr><th scope="row">Pay for</th><td>Your compute, storage and requests.</td><td><a href="https://developers.cloudflare.com/artifacts/platform/pricing/">Operations and storage</a> under your plan.</td></tr>
+</tbody></table>
+<h2>Local Git push throughput</h2>
+<p>Sixteen clients pushed prebuilt one-line edits to their own repos. Each backend completed 1,280 timed pushes across two runs on one Apple M4. We timed the full Git command after repo creation and warmup.</p>
+<figure class="chart">
+
+<dl class="meter"><dt>Git for Agents · Node.js</dt><dd>95.1</dd></dl>
+<div class="scale" aria-hidden="true"><span style="width:100%"></span></div>
+<dl class="meter"><dt>Artifacts · Wrangler local simulator</dt><dd>18.4</dd></dl>
+<div class="scale secondary" aria-hidden="true"><span style="width:19.35%"></span></div>
+
+<figcaption>Completed git push commands per second · 16 local repos</figcaption>
+</figure>
+<p class="note"><strong>This is a local development benchmark.</strong> Git for Agents ran on Node.js with SQLite, simulated S3 and no auth gateway. Cloudflare’s <a href="https://developers.cloudflare.com/artifacts/guides/local-development/">Wrangler simulator</a> ran with repo tokens. These results do not measure the hosted Artifacts service.</p>
+<p>Median push time was 153 ms for Git for Agents and 853 ms for the simulator. Each backend passed 32 fresh clone checks. <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md#cloudflare-artifacts-local-simulator">Inspect the raw timings and rerun the test</a>.</p>
+<h2>Can you push a large starting repo?</h2>
+<p>Cloudflare documents <a href="https://developers.cloudflare.com/artifacts/platform/limits/">a limit of 50,000 objects and 64 MiB per push</a>. A fresh Linux 6.12 snapshot in our <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md#linux-import-in-one-push">Node.js import test</a> had 90,604 objects. One push succeeded and the fresh clone matched the original tree. This is a measured example. Your largest practical push depends on the runtime, available memory and proxy settings.</p>
+<h2>Try a remote you control</h2>
+<p>Start with a <a href="../guides/sandbox-handoff/">two-sandbox handoff</a>. For a persistent service, use the guides for <a href="../guides/git-server-s3/">S3-backed Git hosting</a> or <a href="../guides/git-server-cloudflare-workers/">Git on Workers and R2</a>. A Git for Agents Worker runs this project’s own Git engine on Cloudflare infrastructure.</p>
+<p class="next"><a href="https://github.com/buttercannfly/git-for-agents">View the source on GitHub ↗</a> &nbsp; · &nbsp; <a href="../#quickstart">Run the local demo</a></p>
+</article>
+</main>
+<footer class="wrap">
+<a class="brand" href="../"><img src="../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md">Benchmarks</a>
+<a href="https://github.com/buttercannfly/git-for-agents/issues">Issues</a>
+<a href="../sitemap.xml">Sitemap</a></div>
+</footer>
+</body>
+</html>

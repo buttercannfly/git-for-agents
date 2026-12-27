@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Persist code across AI agent sandboxes with Git | Git for Agents</title>
+<meta name="description" content="Save a coding agent’s work with git push, recreate the workspace in another sandbox and verify the commit. Run a two-workspace example without cloud credentials.">
+<link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/guides/sandbox-handoff/">
+
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+<meta name="theme-color" content="#0a3c34">
+<meta property="og:site_name" content="Git for Agents">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Persist code across AI agent sandboxes with Git | Git for Agents">
+<meta property="og:description" content="Save a coding agent’s work with git push, recreate the workspace in another sandbox and verify the commit. Run a two-workspace example without cloud credentials.">
+<meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/guides/sandbox-handoff/">
+<meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Git for Agents · Self-hosted Git for coding agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Persist code across AI agent sandboxes with Git | Git for Agents">
+<meta name="twitter:description" content="Save a coding agent’s work with git push, recreate the workspace in another sandbox and verify the commit. Run a two-workspace example without cloud credentials.">
+<meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Persist code across AI agent sandboxes with Git | Git for Agents",
+  "url": "https://buttercannfly.github.io/git-for-agents/guides/sandbox-handoff/",
+  "description": "Save a coding agent’s work with git push, recreate the workspace in another sandbox and verify the commit. Run a two-workspace example without cloud credentials.",
+  "inLanguage": "en",
+  "image": "https://buttercannfly.github.io/git-for-agents/assets/social.png",
+  "headline": "How to persist code across agent sandboxes",
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "Git for Agents",
+    "codeRepository": "https://github.com/buttercannfly/git-for-agents"
+  }
+}
+</script>
+
+</head>
+<body>
+<nav class="wrap" aria-label="Main">
+<a class="brand" href="../../"><img src="../../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div class="links"><a href="../../#quickstart">Quickstart</a>
+<a href="../../cloudflare-artifacts-alternative/">Compare</a>
+<a href="../../#guides">Guides</a>
+<a href="../../zh-cn/" lang="zh-CN">简体中文</a>
+<a class="btn light" href="https://github.com/buttercannfly/git-for-agents">GitHub <span aria-hidden="true">↗</span></a></div>
+</nav>
+<main>
+<article>
+<p class="crumb"><a href="../../">Git for Agents</a> &nbsp;/&nbsp; <a href="../../#guides">Guides</a></p>
+<h1>How to persist code across agent sandboxes</h1>
+<p class="lead">A coding sandbox can disappear between two agent turns. Give the task a Git remote that outlives the sandbox. Record the commit ID after a successful push so the next worker can verify exactly what it recovered.</p>
+<img src="../../handoff.svg" width="960" alt="Sandbox A pushes a commit. Sandbox B clones the task remote and checks out the same commit.">
+<h2>1. Start a disposable local server</h2>
+<p>Use Git 2.28+, Node.js 24 and pnpm. In your first terminal, run Git for Agents on a local Cloudflare Workers runtime. Leave it running. Both workspaces in this example live on the same machine.</p>
+<pre><code>git clone https://github.com/buttercannfly/git-for-agents.git
+cd git-for-agents
+cd cf-worker
+pnpm install --frozen-lockfile
+pnpm dev --local --ip 127.0.0.1</code></pre>
+<h2>2. Push a checkpoint from sandbox A</h2>
+<p>Open a second terminal. This creates a fresh directory and chooses a matching repository URL. In a real scheduler, store the URL with the task so it can be reused on the next attempt.</p>
+<pre><code>work=$(mktemp -d)
+remote="http://127.0.0.1:18787/task-$(basename "$work").git"
+
+git init -q -b main "$work/a"
+printf 'draft\n' &gt; "$work/a/plan.md"
+git -C "$work/a" add plan.md
+git -C "$work/a" -c user.name=Agent -c user.email=agent@example.invalid commit -qm "Save draft"
+git -C "$work/a" push "$remote" HEAD:refs/heads/main
+saved=$(git -C "$work/a" rev-parse HEAD)</code></pre>
+<p>Wait for the push to succeed before releasing a sandbox. Only committed, pushed files will arrive in the new clone. Keep secrets, environment variables and process state outside the repository.</p>
+<h2>3. Restore the task in sandbox B</h2>
+<p>Stay in the second terminal. The clone reads from the remote. It never copies files from workspace A.</p>
+<pre><code>git clone "$remote" "$work/b"
+restored=$(git -C "$work/b" rev-parse HEAD)
+test "$saved" = "$restored" &amp;&amp; echo "Commit matches"
+git -C "$work/b" fsck --full
+cat "$work/b/plan.md"</code></pre>
+<p>Look for <code>Commit matches</code> and <code>draft</code>. If another agent has advanced the branch, compare its new tip with the saved ID before resuming. To inspect a specific revision already in the clone, run <code>git -C "$work/b" switch --detach "$saved"</code>.</p>
+<h2>What if two agents push at once?</h2>
+<p>Give unrelated tasks separate repo IDs. For a shared history use one branch per writer, then merge explicitly. In our <a href="https://github.com/buttercannfly/git-for-agents#when-agents-push-at-the-same-time">eight-writer check</a>, all eight new branches succeeded. When eight clients tried to advance the same old tip, one succeeded and seven had to reconcile with the new tip.</p>
+<p>To test recovery across a server restart too, run the <a href="../../#quickstart">two-repo demo</a>. To host the remote outside your sandboxes, choose <a href="../git-server-s3/">Node.js and S3</a> or <a href="../git-server-cloudflare-workers/">Workers and R2</a>.</p>
+<p class="next"><a href="https://github.com/buttercannfly/git-for-agents">View the source on GitHub ↗</a> &nbsp; · &nbsp; <a href="../../#quickstart">Run the local demo</a></p>
+</article>
+</main>
+<footer class="wrap">
+<a class="brand" href="../../"><img src="../../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md">Benchmarks</a>
+<a href="https://github.com/buttercannfly/git-for-agents/issues">Issues</a>
+<a href="../../sitemap.xml">Sitemap</a></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-hosted Git server for AI coding agents | Git for Agents</title>
+<meta name="description" content="Give every coding agent its own Git remote on first push. Resume work in a fresh sandbox. Self-host on Node.js with SQLite and S3 or on Cloudflare Workers with R2.">
+<link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/">
+<link rel="alternate" hreflang="en" href="https://buttercannfly.github.io/git-for-agents/">
+<link rel="alternate" hreflang="zh-CN" href="https://buttercannfly.github.io/git-for-agents/zh-cn/">
+<link rel="alternate" hreflang="x-default" href="https://buttercannfly.github.io/git-for-agents/">
+<link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+<link rel="stylesheet" href="./assets/site.css">
+<meta name="theme-color" content="#0a3c34">
+<meta property="og:site_name" content="Git for Agents">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Self-hosted Git server for AI coding agents | Git for Agents">
+<meta property="og:description" content="Give every coding agent its own Git remote on first push. Resume work in a fresh sandbox. Self-host on Node.js with SQLite and S3 or on Cloudflare Workers with R2.">
+<meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/">
+<meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Git for Agents · Self-hosted Git for coding agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Self-hosted Git server for AI coding agents | Git for Agents">
+<meta name="twitter:description" content="Give every coding agent its own Git remote on first push. Resume work in a fresh sandbox. Self-host on Node.js with SQLite and S3 or on Cloudflare Workers with R2.">
+<meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Git for Agents",
+  "url": "https://buttercannfly.github.io/git-for-agents/",
+  "description": "Give every coding agent its own Git remote on first push. Resume work in a fresh sandbox. Self-host on Node.js with SQLite and S3 or on Cloudflare Workers with R2.",
+  "inLanguage": "en",
+  "image": "https://buttercannfly.github.io/git-for-agents/assets/social.png",
+  "programmingLanguage": "TypeScript",
+  "codeRepository": "https://github.com/buttercannfly/git-for-agents",
+  "runtimePlatform": [
+    "Node.js",
+    "Cloudflare Workers"
+  ]
+}
+</script>
+<script defer src="./assets/copy.js"></script>
+</head>
+<body>
+<nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="./assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div class="links"><a href="./#quickstart">Quickstart</a>
+<a href="./cloudflare-artifacts-alternative/">Compare</a>
+<a href="./#guides">Guides</a>
+<a href="./zh-cn/" lang="zh-CN">简体中文</a>
+<a class="btn light" href="https://github.com/buttercannfly/git-for-agents">GitHub <span aria-hidden="true">↗</span></a></div>
+</nav>
+<main class="wrap">
+<section class="hero">
+<div class="intro">
+<div class="eyebrow">Self-hosted · Git Smart HTTP</div>
+<h1>A Git server for <span>coding agents.</span></h1>
+<p>Give each task its own remote on the first push. When the sandbox expires, the next agent can clone the same URL and continue from the last commit.</p>
+<div class="actions"><a class="btn" href="#quickstart">Try it locally <span aria-hidden="true">↓</span></a><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.md">Deployment guide ↗</a></div>
+</div>
+<figure class="terminal" aria-label="Example of a pushed commit restored in a second sandbox">
+<div class="window"><i aria-hidden="true"></i><span>task-42.git</span><span class="branch"><svg aria-hidden="true" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="12" cy="4" r="2"/><path d="M4 6v6m8-6c0 6-8 2-8 6"/></svg>main</span></div>
+<div class="timeline">
+<div class="step"><small>Sandbox A · Save</small><div class="cmd"><b>$</b>git push origin main</div></div>
+<div class="step mid"><small>Git remote · Saved</small><div class="cmd"><span class="hash">2d84bc8</span><span class="path">refs/heads/main</span></div></div>
+<div class="step"><small>Sandbox B · Resume</small><div class="cmd"><b>$</b>git clone "$REMOTE"</div><div class="cmd"><span class="path">HEAD</span>→<span class="hash">2d84bc8</span></div></div>
+</div>
+</figure>
+</section>
+<section class="split" id="compare">
+<div><div class="label">Local Git benchmark</div>
+<h2>Git for Agents vs. Cloudflare Artifacts</h2>
+<p>We timed 1,280 pushes per backend on an Apple M4. The Node.js server used a test S3 service without an auth gateway. The Wrangler simulator used repo tokens. Hosted Artifacts was outside this test.</p>
+<p><a href="./cloudflare-artifacts-alternative/">Compare deployment, limits and results →</a></p>
+</div>
+<figure class="chart">
+
+<dl class="meter"><dt>Git for Agents · Node.js</dt><dd>95.1</dd></dl>
+<div class="scale" aria-hidden="true"><span style="width:100%"></span></div>
+<dl class="meter"><dt>Artifacts · Wrangler local simulator</dt><dd>18.4</dd></dl>
+<div class="scale secondary" aria-hidden="true"><span style="width:19.35%"></span></div>
+
+<figcaption>Completed git push commands per second · 16 local repos</figcaption>
+</figure>
+</section>
+<section class="split" id="quickstart">
+<div><div class="label">Quickstart</div>
+<h2>Recover two repos after a restart</h2>
+<p>The demo pushes two edits per repo, removes its temporary workspaces and restarts the server. It clones both repos and checks all six commit IDs. No cloud credentials required.</p>
+<p class="meta">Requires Git 2.28+, Node.js 24 or 22.19+, and pnpm. <a href="https://github.com/buttercannfly/git-for-agents/blob/main/src/examples/handoff.ts">Inspect the demo</a></p>
+</div>
+<div class="codebox"><div class="terminal-top">bash</div><pre><code>git clone https://github.com/buttercannfly/git-for-agents.git
+cd git-for-agents
+pnpm install --frozen-lockfile
+pnpm demo 2 2</code></pre></div>
+</section>
+<section class="guides" id="guides">
+<div class="label">Guides</div>
+<h2>Run your own Git remote</h2>
+<div class="guidegrid"><a href="./guides/sandbox-handoff/"><h3>Resume a coding sandbox ↗</h3><p>Push a checkpoint, clone it in a fresh workspace and compare the two commit IDs.</p></a>
+<a href="./guides/git-server-s3/"><h3>Node.js, SQLite and S3 ↗</h3><p>Configure a bucket, keep the right files on disk and verify the first push.</p></a>
+<a href="./guides/git-server-cloudflare-workers/"><h3>Workers and R2 ↗</h3><p>Run Git locally with Wrangler, then prepare a Durable Object for each repo.</p></a></div>
+<p class="meta" style="margin-top:30px">Before exposing a remote, put authorization in front of Git reads and writes and keep <code>/_admin</code> private. <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.md">Deployment notes</a></p>
+</section>
+</main>
+<footer class="wrap">
+<a class="brand" href="./"><img src="./assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.md">Benchmarks</a>
+<a href="./benchmarks/workers/">Workers dashboard (中文)</a>
+<a href="https://github.com/buttercannfly/git-for-agents/issues">Issues</a>
+<a href="./sitemap.xml">Sitemap</a></div>
+</footer>
+</body>
+</html>

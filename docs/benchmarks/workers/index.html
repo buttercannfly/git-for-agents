@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git for Agents 在 Cloudflare Workers 上的 Git 性能实测</title>
+  <meta name="description" content="查看 Git for Agents 在 Cloudflare Workers、Durable Objects 和 R2 上的实测数据。了解编程 Agent 同时推送代码时的吞吐量、克隆与拉取延迟、存储占用，以及 Gitea 和 GitLab 的本地测试结果。" />
+  <link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/benchmarks/workers/" />
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Git for Agents 在 Cloudflare Workers 上的性能实测" />
+  <meta property="og:description" content="对比 Git 小推送、克隆和增量拉取的耗时，查看多仓库并发结果和原始数据。" />
+  <meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/benchmarks/workers/" />
+  <meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --background: #0b0e14;
+      --card: #121722;
+      --card-2: #181f2e;
+      --card-border: #252f42;
+      --border: #475569;
+      --foreground: #e8edf5;
+      --muted-foreground: #93a1b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #06b6d4;
+      --chart-3: #f97316;
+      --chart-4: #a855f7;
+      --success: #22c55e;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --card-border: #e2e8f0;
+      --border: #94a3b8;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #ea580c;
+      --chart-4: #9333ea;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .summary { margin: 0; line-height: 1.75; }
+    .summary a, .pill a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--card-border); color: var(--muted-foreground);
+    }
+    .badge.ok { color: var(--success); border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.1); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 8px;
+      border: 1px solid var(--card-border); background: var(--card); color: var(--foreground);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .main-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .bar-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 10px; margin-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .tabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; white-space: nowrap; }
+    .tab-btn {
+      padding: 5px 11px; border-radius: 6px; border: none;
+      background: transparent; color: var(--muted-foreground);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--foreground); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-foreground); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; color: var(--muted-foreground); }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .leg-strong { color: var(--foreground); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    .mini-card {
+      background: var(--card-2);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex; flex-direction: column; gap: 5px;
+      font-size: 12px;
+    }
+    .mini-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+    .mini-title { margin: 0; font-size: inherit; font-weight: 600; color: var(--foreground); }
+    .mini-badge {
+      padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border);
+      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--muted-foreground); white-space: nowrap; flex-shrink: 0;
+    }
+    .mini-badge.win { color: var(--success); border-color: var(--success); }
+    .s-row { display: grid; grid-template-columns: 106px 1fr 94px; gap: 6px; align-items: center; }
+    .timings { font-variant-numeric: tabular-nums; border-collapse: collapse; width: 100%; white-space: nowrap; }
+    .timings th, .timings td { text-align: right; border-bottom: 1px solid var(--card-border); padding: 6px; }
+    .timings tr > :first-child { text-align: left; }
+    .timings thead { color: var(--muted-foreground); }
+    .timings tbody th { font-weight: 500; }
+    .timings tbody tr:last-child > * { border: none; }
+    .s-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); }
+    .s-name.strong { color: var(--foreground); font-weight: 500; }
+    .track { height: 10px; border-radius: 4px; background: var(--background); border: 1px solid var(--card-border); overflow: hidden; display: flex; }
+    .fill { height: 100%; border-radius: 3px; }
+    .s-val {
+      text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted-foreground);
+    }
+    .s-val.strong { color: var(--foreground); font-weight: 500; }
+    .kv-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--card-border); }
+    .kv-row:last-child { border-bottom: none; }
+    .chk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    @media (max-width: 520px) { .chk-grid { grid-template-columns: 1fr; } }
+    .chk-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 7px; border-radius: 6px; background: var(--background); border: 1px solid var(--card-border);
+      font-size: 12px; min-width: 0;
+    }
+    .chk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); }
+    .chk-ok { color: var(--success); font-weight: 600; font-size: 12px; flex-shrink: 0; }
+    .footnote { padding-top: 8px; font-size: 12px; color: var(--muted-foreground); }
+    .scale-readout {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--card-border);
+      margin-bottom: 8px; font-size: 12px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .svg-wrap { width: 100%; overflow-x: auto; }
+    .mini-card, .main-card, .tabs { min-width: 0; }
+    .tab-btn { flex-shrink: 0; }
+    .pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .pills { grid-template-columns: 1fr; } }
+    .pill {
+      padding: 9px 12px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--card-border);
+      font-size: 12px; color: var(--muted-foreground); text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div>
+        <h1 class="title">Git for Agents 在 Cloudflare Workers 上的性能实测</h1>
+        <div class="badges">
+          <time class="badge" datetime="2026-12-17">2026 年 12 月 17 日</time>
+          <span class="badge">Durable Objects · SQLite · R2</span>
+          <span class="badge ok">13 项协议与正确性检查全部通过</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="../../zh-cn/">项目主页</a>
+        <a class="btn" href="https://github.com/buttercannfly/git-for-agents">GitHub 仓库</a>
+        <a class="btn" href="https://github.com/buttercannfly/git-for-agents/blob/main/cf-do-report.json">原始数据 JSON</a>
+        <a class="btn" href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.zh-CN.md#如何看压测结果">压测说明</a>
+        <button id="themeToggle" class="btn" type="button">切换明暗主题</button>
+      </div>
+    </header>
+
+    <p class="summary">Git for Agents 是面向编程 Agent 和沙箱的自托管 Git 服务。我们在 Cloudflare Workers 上部署了自己的 Git 服务端，给每个任务分配一个独立仓库。32 个客户端分别向 32 个预热仓库发送小提交，6.44 秒内完成 519 次 <code>git-receive-pack</code> 请求，平均每秒 80.5 次。</p>
+    <p class="summary">Cloudflare Artifacts 是另一项托管服务。我们另行做了<a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.zh-CN.md#cloudflare-artifacts-本地模拟器">与 Artifacts 本地模拟器的 Git 命令行对比</a>。两组测试均未测量 Artifacts 托管版的吞吐量。</p>
+
+    <section class="main-card" aria-label="Git 性能数据">
+      <p style="margin:0 0 12px">客户端通过代理访问公网 Worker，R2 桶位于亚太地区。Gitea 和 GitLab 在本机运行。网络路径、鉴权和存储配置不同，图表只展示各自的实测值。</p>
+      <div class="bar-head">
+        <div class="tabs" role="group" aria-label="选择测试项目">
+          <button data-tab="overview" class="tab-btn active" type="button">吞吐量与延迟</button>
+          <button data-tab="scaling" class="tab-btn" type="button">并发曲线</button>
+          <button data-tab="latency" class="tab-btn" type="button">请求与命令耗时</button>
+          <button data-tab="storage" class="tab-btn" type="button">存储与验证</button>
+        </div>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background:var(--chart-1);"></span><span class="leg-strong">Worker（公网）</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--chart-2);"></span><span class="leg-strong">Worker（32 仓）</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--chart-3);"></span><span>Gitea CE 28.4（本机）</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--chart-4);"></span><span>GitLab CE 19.6（本机）</span></span>
+        </div>
+      </div>
+      <div id="panel"><noscript>交互图表需启用 JavaScript。也可打开上方的压测说明或原始数据查看各项结果。</noscript></div>
+    </section>
+
+    <footer class="pills">
+      <div class="pill"><a href="https://github.com/buttercannfly/git-for-agents/blob/main/README.zh-CN.md#本地试用">运行沙箱恢复示例</a></div>
+      <div class="pill"><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.zh-CN.md#cloudflare">部署到 Cloudflare Workers</a></div>
+      <div class="pill"><a href="https://github.com/buttercannfly/git-for-agents/blob/main/src/bench/cf-do-bench.ts">查看 Worker 压测脚本</a></div>
+    </footer>
+  </main>
+
+  <script>
+    const SCALING_STOPS = [
+      {
+        id: "c1",
+        label: "C=1",
+        cf: 2.7, cfE2E: 366.1,
+        gitea: 4.7, giteaP50: 212.7,
+        gitlab: 6.4, gitlabP50: 139.7
+      },
+      {
+        id: "c8",
+        label: "C=8",
+        cf: 19.6, cfE2E: 342.6,
+        gitea: 20.8, giteaP50: 379.9,
+        gitlab: 17.7, gitlabP50: 421.2
+      },
+      {
+        id: "c32",
+        label: "C=32",
+        cf: 70.4, cfE2E: 364.7,
+        gitea: 19.2, giteaP50: 1605.0,
+        gitlab: 18.4, gitlabP50: 1541.6
+      },
+      {
+        id: "w2",
+        label: "W2 多仓",
+        cf32: 80.5, cf32E2E: 352.2,
+        cf16: 43.7, cf16E2E: 315.1,
+        gitea: 13.4, giteaP50: 954.0,
+        gitlab: 12.3, gitlabP50: 1251.9
+      }
+    ];
+
+    const single = SCALING_STOPS[2];
+    const fleet = SCALING_STOPS[3];
+    const backends = ["Worker（公网）", "Gitea（本机）", "GitLab（本机）"];
+    // All three backends have a 16-repo run. The Worker-only 32-repo run appears separately.
+    const OVERVIEW_CARDS = [
+      { label: "W1 单仓小提交", badge: "32 个独立引用", unit: "请求/秒", values: [single.cf, single.gitea, single.gitlab] },
+      { label: "W2 多仓小提交", badge: "16 仓各 1 个客户端", unit: "请求/秒", values: [fleet.cf16, fleet.gitea, fleet.gitlab] },
+      { label: "W1 单仓请求耗时", badge: "32 并发 · 客户端中位数", unit: "ms", values: [single.cfE2E, single.giteaP50, single.gitlabP50] },
+      { label: "W3 写入 256 KiB 随机数据", badge: "8 并发", unit: "MiB/s", values: [0.79, 5.08, 3.45] },
+      { label: "W4 预热后读取完整克隆包", badge: "16 并发", unit: "MiB/s", values: [19.8, 237.59, 90.99] },
+      { label: "W5 增量拉取", badge: "16 并发", unit: "请求/秒", values: [12.1, 171.6, 70.4] }
+    ];
+
+    // The client and Server-Timing medians are independent measurements, not additive components.
+    const BREAKDOWN_ROWS = [
+      { label: "W1 单仓 1 并发", client: 366.11, server: 65, do: 65, r2: 0 },
+      { label: "W1 单仓 8 并发", client: 342.6, server: 74, do: 74, r2: 0 },
+      { label: "W1 单仓 32 并发", client: 364.66, server: 76, do: 76, r2: 0 },
+      { label: "W2 多仓 16 并发", client: 315.12, server: 61, do: 61, r2: 0 },
+      { label: "W2 多仓 32 并发", client: 352.16, server: 72, do: 72, r2: 0 },
+      { label: "W3 写入 256 KiB，8 并发", client: 1547.13, server: 614, do: 50, r2: 565 },
+      { label: "W4 完整克隆包 16 并发", client: 874.54, server: 194, do: 25, r2: 170 },
+      { label: "W5 增量拉取 16 并发", client: 1116.75, server: 764, do: 729, r2: 0 }
+    ];
+
+    const CLI_COMPARE = [
+      { op: "推送小提交", cf: "1434.6", gitea: "333.1", gitlab: "268.4" },
+      { op: "完整克隆（v2）", cf: "4003", gitea: "123.5", gitlab: "169.5" },
+      { op: "浅克隆（深度 1）", cf: "6404.8", gitea: "115.4", gitlab: "190.7" },
+      { op: "增量拉取（v2）", cf: "3327.4", gitea: "147.9", gitlab: "169.7" }
+    ];
+
+    const STORAGE_METRICS = [
+      { k: "W3 外部存储包数", v: "55" },
+      { k: "W3 SQLite 占用", v: "84 KiB" },
+      { k: "W4 完整克隆包缓存命中", v: "98 次" },
+      { k: "W4 缓存命中阶段对象索引读取增量", v: "0 次" },
+      { k: "W7 初次导入后的小提交", v: "40 次" },
+      { k: "W7 合并后 SQLite 占用", v: "104 KiB" },
+      { k: "W7 合并后内联包 / 外部包", v: "0 / 7" },
+      { k: "W7 合并前后克隆完整性检查", v: "均通过" }
+    ];
+
+    const LIVE_CHECKS = [
+      { id: "T1 小包内联", val: "0 R2 PUT" },
+      { id: "T2 大包写入 R2", val: "SQLite 52 KiB" },
+      { id: "T3 Thin-Pack", val: "fsck clean" },
+      { id: "T4 同分支 8 路并发", val: "1 胜 7 拒" },
+      { id: "T5 8 个分支并发", val: "8/8 成功" },
+      { id: "T6 --atomic", val: "全量回滚" },
+      { id: "T7 浅克隆/还原", val: "v1 & v2 ok" },
+      { id: "T8 HEAD 自动修正", val: "master" },
+      { id: "T9 克隆缓存", val: "索引读取 +0" },
+      { id: "T10 合并上传", val: "剩余内联包 0" },
+      { id: "T11 异常输入", val: "拒绝 3 项" },
+      { id: "T12 多仓隔离", val: "4 仓并行" },
+      { id: "T8b 附注标签解析", val: "通过" }
+    ];
+
+    const panel = document.getElementById("panel");
+    const buttons = document.querySelectorAll(".tab-btn");
+    const VALID_TABS = ["overview", "scaling", "latency", "storage"];
+    const urlTab = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get("tab");
+    let activeTab = VALID_TABS.includes(urlTab) ? urlTab : "overview";
+    let hoveredIdx = 2;
+
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+      document.documentElement.classList.add("light");
+    }
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("light");
+    });
+
+    function renderOverview() {
+      const colors = ["var(--chart-1)", "var(--chart-3)", "var(--chart-4)"];
+      return `
+        <div class="grid-2">
+          ${OVERVIEW_CARDS.map((card) => {
+            const maxVal = Math.max(...card.values);
+            return `
+              <div class="mini-card">
+                <div class="mini-head">
+                  <h2 class="mini-title">${card.label}</h2>
+                  <span class="mini-badge">${card.badge}</span>
+                </div>
+                ${card.values.map((val, i) => `
+                  <div class="s-row">
+                    <span class="s-name ${i === 0 ? "strong" : ""}">${backends[i]}</span>
+                    <div class="track"><div class="fill" style="width:${(val / maxVal * 100).toFixed(2)}%;background:${colors[i]};"></div></div>
+                    <span class="s-val ${i === 0 ? "strong" : ""}">${val} ${card.unit}</span>
+                  </div>
+                `).join("")}
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class="footnote">W1 至 W5 直接测量 Git Smart HTTP 请求。条形长度按每张图的最大值缩放。完整 Git 命令的启动、协议协商和传输耗时见“请求与命令耗时”一栏。</div>
+      `;
+    }
+
+    function renderScaling() {
+      const pts = SCALING_STOPS;
+      const W = 600, H = 220;
+      const pad = { l: 44, r: 26, t: 18, b: 30 };
+      const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b, maxY = 90;
+      const xPos = (i) => {
+        if (i < 3) return pad.l + (i / 2) * (cw * 0.66);
+        return pad.l + cw * 0.87;
+      };
+      const yPos = (v) => pad.t + ch - (v / maxY) * ch;
+      const sel = pts[hoveredIdx];
+      const divX = (pad.l + cw * 0.74).toFixed(1);
+
+      const linePath = (key) => pts.slice(0, 3)
+        .map((p, i) => `${i === 0 ? "M" : "L"}${xPos(i).toFixed(1)},${yPos(p[key]).toFixed(1)}`)
+        .join(" ");
+
+      const readoutHtml = sel.id === "w2"
+        ? `
+          <span><span class="leg-dot" style="background:var(--chart-2);margin-right:4px;"></span>Worker 32 仓 ${sel.cf32}/s（${sel.cf32E2E} ms）</span>
+          <span><span class="leg-dot" style="background:var(--chart-1);margin-right:4px;"></span>Worker 16 仓 ${sel.cf16}/s（${sel.cf16E2E} ms）</span>
+          <span><span class="leg-dot" style="background:var(--chart-3);margin-right:4px;"></span>Gitea 16 仓 ${sel.gitea}/s（${sel.giteaP50} ms）</span>
+          <span><span class="leg-dot" style="background:var(--chart-4);margin-right:4px;"></span>GitLab 16 仓 ${sel.gitlab}/s（${sel.gitlabP50} ms）</span>
+        `
+        : `
+          <span><span class="leg-dot" style="background:var(--chart-1);margin-right:4px;"></span>Worker ${sel.cf}/s（${sel.cfE2E} ms）</span>
+          <span><span class="leg-dot" style="background:var(--chart-3);margin-right:4px;"></span>Gitea ${sel.gitea}/s（${sel.giteaP50} ms）</span>
+          <span><span class="leg-dot" style="background:var(--chart-4);margin-right:4px;"></span>GitLab ${sel.gitlab}/s（${sel.gitlabP50} ms）</span>
+        `;
+
+      const w2X = xPos(3);
+
+      return `
+        <div class="scale-readout">
+          <span style="font-weight:600;">${sel.label} · 每秒请求数（客户端耗时中位数）</span>
+          <div class="mono" style="display:flex;flex-wrap:wrap;gap:10px;">
+            ${readoutHtml}
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:360px;max-height:240px;font-size:12px;">
+            ${[0, 20, 40, 60, 80].map((tick) => {
+              const y = yPos(tick).toFixed(1);
+              return `
+                <line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--card-border)" stroke-dasharray="3,3" />
+                <text x="${pad.l - 6}" y="${Number(y) + 4}" text-anchor="end" fill="var(--muted-foreground)">${tick}</text>
+              `;
+            }).join("")}
+            <line x1="${divX}" y1="${pad.t}" x2="${divX}" y2="${H - pad.b}" stroke="var(--border)" stroke-dasharray="4,4" />
+            <path d="${linePath("cf")}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="${linePath("gitea")}" fill="none" stroke="var(--chart-3)" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="${linePath("gitlab")}" fill="none" stroke="var(--chart-4)" stroke-width="2.2" stroke-linejoin="round" />
+            ${pts.slice(0, 3).map((p, i) => {
+              const x = xPos(i), active = i === hoveredIdx, r = active ? 5.5 : 4.2;
+              return `
+                <g style="cursor:pointer;" data-idx="${i}">
+                  <line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="${active ? "var(--border)" : "transparent"}" stroke-width="1.5" />
+                  <circle cx="${x}" cy="${yPos(p.cf).toFixed(1)}" r="${r}" fill="var(--chart-1)" stroke="var(--background)" stroke-width="1.5" />
+                  <circle cx="${x}" cy="${yPos(p.gitea).toFixed(1)}" r="${r}" fill="var(--chart-3)" stroke="var(--background)" stroke-width="1.5" />
+                  <circle cx="${x}" cy="${yPos(p.gitlab).toFixed(1)}" r="${r}" fill="var(--chart-4)" stroke="var(--background)" stroke-width="1.5" />
+                  <text x="${x}" y="${H - 8}" text-anchor="middle" fill="${active ? "var(--foreground)" : "var(--muted-foreground)"}" font-weight="${active ? "600" : "400"}">${p.label}</text>
+                  <rect x="${x - 45}" y="${pad.t}" width="90" height="${ch}" fill="transparent" />
+                </g>
+              `;
+            }).join("")}
+            <g style="cursor:pointer;" data-idx="3">
+              <line x1="${w2X}" y1="${pad.t}" x2="${w2X}" y2="${H - pad.b}" stroke="${hoveredIdx === 3 ? "var(--border)" : "transparent"}" stroke-width="1.5" />
+              <circle cx="${w2X + 12}" cy="${yPos(pts[3].cf32).toFixed(1)}" r="${hoveredIdx === 3 ? 5.5 : 4.5}" fill="var(--chart-2)" stroke="var(--background)" stroke-width="1.5" />
+              <circle cx="${w2X - 4}" cy="${yPos(pts[3].cf16).toFixed(1)}" r="${hoveredIdx === 3 ? 5.5 : 4.5}" fill="var(--chart-1)" stroke="var(--background)" stroke-width="1.5" />
+              <circle cx="${w2X - 10}" cy="${yPos(pts[3].gitea).toFixed(1)}" r="${hoveredIdx === 3 ? 5 : 4}" fill="var(--chart-3)" stroke="var(--background)" stroke-width="1.5" />
+              <circle cx="${w2X + 8}" cy="${yPos(pts[3].gitlab).toFixed(1)}" r="${hoveredIdx === 3 ? 5 : 4}" fill="var(--chart-4)" stroke="var(--background)" stroke-width="1.5" />
+              <text x="${w2X + 20}" y="${yPos(pts[3].cf32) + 4}" fill="var(--chart-2)" font-weight="600">32 仓</text>
+              <text x="${w2X + 6}" y="${yPos(pts[3].cf16) + 4}" fill="var(--chart-1)" font-weight="600">16 仓</text>
+              <text x="${w2X}" y="${H - 8}" text-anchor="middle" fill="${hoveredIdx === 3 ? "var(--foreground)" : "var(--muted-foreground)"}" font-weight="${hoveredIdx === 3 ? "600" : "400"}">W2 多仓</text>
+              <rect x="${w2X - 45}" y="${pad.t}" width="95" height="${ch}" fill="transparent" />
+            </g>
+          </svg>
+        </div>
+        <div class="footnote">悬停或点击节点查看数据。W1 的 C 表示同一仓库中更新不同引用的并发客户端数量。W2 每个仓库有一个客户端，32 仓仅测试了 Worker。</div>
+      `;
+    }
+
+    function renderLatency() {
+      return `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="mini-card">
+            <h2 class="mini-title">Worker 的单次 HTTP 请求耗时中位数（ms）</h2>
+            <div class="svg-wrap">
+              <table class="timings">
+                <thead><tr><th>负载</th><th>客户端</th><th>服务端总计</th><th>Durable Object</th><th>R2</th></tr></thead>
+                <tbody>
+                  ${BREAKDOWN_ROWS.map((row) => `
+                    <tr><th scope="row">${row.label}</th><td>${row.client}</td><td>${row.server}</td><td>${row.do}</td><td>${row.r2}</td></tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="footnote">服务端数据取自 Server-Timing 响应头。各列分别计算中位数，不能直接相加或相减来推算网络耗时。</div>
+          </div>
+          <div class="mini-card">
+            <h2 class="mini-title">W6 完整 Git 命令耗时中位数（ms）</h2>
+            <div class="svg-wrap">
+              <table class="timings">
+                <thead><tr><th>操作</th>${backends.map((name) => `<th>${name}</th>`).join("")}</tr></thead>
+                <tbody>
+                  ${CLI_COMPARE.map((c) => `
+                    <tr><th scope="row">${c.op}</th><td>${c.cf}</td><td>${c.gitea}</td><td>${c.gitlab}</td></tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="footnote">一次 Git 命令可包含多次网络往返。此次经代理访问 Worker 的空请求往返时间中位数约为 369 ms。</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStorage() {
+      return `
+        <div class="grid-2">
+          <div class="mini-card">
+            <div class="mini-head">
+              <h2 class="mini-title">SQLite 与 R2 的存储记录</h2>
+              <span class="mini-badge win">W7 共 583 个对象</span>
+            </div>
+            ${STORAGE_METRICS.map((m) => `
+              <div class="kv-row">
+                <span style="color:var(--muted-foreground);">${m.k}</span>
+                <span class="mono" style="color:var(--foreground);font-weight:600;text-align:right;">${m.v}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="mini-card">
+            <div class="mini-head">
+              <h2 class="mini-title">Git for Agents 在 Workers 上的协议验证</h2>
+              <span class="mini-badge win">WAW · 13/13</span>
+            </div>
+            <div class="chk-grid">
+              ${LIVE_CHECKS.map((c) => `
+                <div class="chk-item">
+                  <span class="chk-name">${c.id}</span>
+                  <span class="chk-ok mono">${c.val}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="footnote">W4 仅读取已缓存的完整克隆包，查询引用仍可能访问 Durable Object。W7 允许在最后手动触发合并，SQLite 容量统计不包含 R2 对象。</div>
+      `;
+    }
+
+    function render() {
+      buttons.forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === activeTab);
+        b.setAttribute("aria-pressed", String(b.dataset.tab === activeTab));
+      });
+      if (activeTab === "overview") {
+        panel.innerHTML = renderOverview();
+      } else if (activeTab === "scaling") {
+        panel.innerHTML = renderScaling();
+        panel.querySelectorAll("[data-idx]").forEach((el) => {
+          const idx = Number(el.getAttribute("data-idx"));
+          el.addEventListener("mouseenter", () => { if (hoveredIdx !== idx) { hoveredIdx = idx; render(); } });
+          el.addEventListener("click", () => { hoveredIdx = idx; render(); });
+        });
+      } else if (activeTab === "latency") {
+        panel.innerHTML = renderLatency();
+      } else {
+        panel.innerHTML = renderStorage();
+      }
+    }
+
+    buttons.forEach((b) => {
+      b.addEventListener("click", () => {
+        activeTab = b.dataset.tab;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", "#" + activeTab);
+        }
+        render();
+      });
+    });
+
+    window.addEventListener("hashchange", () => {
+      const hashTab = window.location.hash.replace("#", "");
+      if (VALID_TABS.includes(hashTab) && hashTab !== activeTab) {
+        activeTab = hashTab;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

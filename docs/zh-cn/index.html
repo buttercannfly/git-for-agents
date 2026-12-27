@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git for Agents · 面向 AI 编程智能体的自托管 Git 服务器</title>
+<meta name="description" content="每个 Agent 任务一个仓库，首次 git push 自动建仓。沙箱回收后，从新环境克隆同一仓库即可接着开发。支持 Node.js、SQLite 和 S3，也能部署到 Cloudflare Workers 与 R2。">
+<link rel="canonical" href="https://buttercannfly.github.io/git-for-agents/zh-cn/">
+<link rel="alternate" hreflang="en" href="https://buttercannfly.github.io/git-for-agents/">
+<link rel="alternate" hreflang="zh-CN" href="https://buttercannfly.github.io/git-for-agents/zh-cn/">
+<link rel="alternate" hreflang="x-default" href="https://buttercannfly.github.io/git-for-agents/">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<meta name="theme-color" content="#0a3c34">
+<meta property="og:site_name" content="Git for Agents">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Git for Agents · 面向 AI 编程智能体的自托管 Git 服务器">
+<meta property="og:description" content="每个 Agent 任务一个仓库，首次 git push 自动建仓。沙箱回收后，从新环境克隆同一仓库即可接着开发。支持 Node.js、SQLite 和 S3，也能部署到 Cloudflare Workers 与 R2。">
+<meta property="og:url" content="https://buttercannfly.github.io/git-for-agents/zh-cn/">
+<meta property="og:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Git for Agents · Self-hosted Git for coding agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Git for Agents · 面向 AI 编程智能体的自托管 Git 服务器">
+<meta name="twitter:description" content="每个 Agent 任务一个仓库，首次 git push 自动建仓。沙箱回收后，从新环境克隆同一仓库即可接着开发。支持 Node.js、SQLite 和 S3，也能部署到 Cloudflare Workers 与 R2。">
+<meta name="twitter:image" content="https://buttercannfly.github.io/git-for-agents/assets/social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Git for Agents",
+  "url": "https://buttercannfly.github.io/git-for-agents/zh-cn/",
+  "description": "每个 Agent 任务一个仓库，首次 git push 自动建仓。沙箱回收后，从新环境克隆同一仓库即可接着开发。支持 Node.js、SQLite 和 S3，也能部署到 Cloudflare Workers 与 R2。",
+  "inLanguage": "zh-CN",
+  "image": "https://buttercannfly.github.io/git-for-agents/assets/social.png",
+  "programmingLanguage": "TypeScript",
+  "codeRepository": "https://github.com/buttercannfly/git-for-agents",
+  "runtimePlatform": [
+    "Node.js",
+    "Cloudflare Workers"
+  ]
+}
+</script>
+<script defer src="../assets/copy.js"></script>
+</head>
+<body>
+<nav class="wrap" aria-label="主导航">
+<a class="brand" href="../zh-cn/"><img src="../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div class="links"><a href="../zh-cn/#quickstart">快速上手</a>
+<a href="../cloudflare-artifacts-alternative/">方案对比</a>
+<a href="../zh-cn/#guides">部署教程</a>
+<a href="../" lang="en">English</a>
+<a class="btn light" href="https://github.com/buttercannfly/git-for-agents">GitHub <span aria-hidden="true">↗</span></a></div>
+</nav>
+<main class="wrap">
+<section class="hero">
+<div class="intro">
+<div class="eyebrow">自主部署 · Git Smart HTTP</div>
+<h1>给编程智能体的<span>Git 服务器</span></h1>
+<p>每个任务一个仓库，首次推送自动建仓。沙箱回收后，下一个 Agent 克隆同一地址，就能从上次推送的提交继续开发。</p>
+<div class="actions"><a class="btn" href="#quickstart">本地试用 <span aria-hidden="true">↓</span></a><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.zh-CN.md">部署指南 ↗</a></div>
+</div>
+<figure class="terminal" aria-label="两个沙箱交接同一次提交">
+<div class="window"><i aria-hidden="true"></i><span>task-42.git</span><span class="branch"><svg aria-hidden="true" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="12" cy="4" r="2"/><path d="M4 6v6m8-6c0 6-8 2-8 6"/></svg>main</span></div>
+<div class="timeline">
+<div class="step"><small>沙箱 A · 保存代码</small><div class="cmd"><b>$</b>git push origin main</div></div>
+<div class="step mid"><small>远端仓库 · 已保存</small><div class="cmd"><span class="hash">2d84bc8</span><span class="path">refs/heads/main</span></div></div>
+<div class="step"><small>沙箱 B · 恢复代码</small><div class="cmd"><b>$</b>git clone "$REMOTE"</div><div class="cmd"><span class="path">HEAD</span>→<span class="hash">2d84bc8</span></div></div>
+</div>
+</figure>
+</section>
+<section class="split" id="compare">
+<div><div class="label">本机 Git 压测</div>
+<h2>与 Cloudflare Artifacts 对比</h2>
+<p>在同一台 Apple M4 上，每个后端各执行 1,280 次推送。Node.js 版使用模拟 S3，未接入鉴权网关。Wrangler 模拟器使用仓库令牌。此次未测 Artifacts 云端性能。</p>
+<p><a href="../cloudflare-artifacts-alternative/">比较部署方式、限制和实测数据（英文） →</a></p>
+</div>
+<figure class="chart">
+
+<dl class="meter"><dt>Git for Agents · Node.js</dt><dd>95.1</dd></dl>
+<div class="scale" aria-hidden="true"><span style="width:100%"></span></div>
+<dl class="meter"><dt>Artifacts · Wrangler 本地模拟器</dt><dd>18.4</dd></dl>
+<div class="scale secondary" aria-hidden="true"><span style="width:19.35%"></span></div>
+
+<figcaption>每秒完成的 git push 次数 · 本机 16 个仓库</figcaption>
+</figure>
+</section>
+<section class="split" id="quickstart">
+<div><div class="label">快速上手</div>
+<h2>服务重启后，找回两个仓库</h2>
+<p>演示脚本向两个仓库各推送两次改动，删除临时工作区，重启服务，再重新克隆并核对全部六个提交 ID。无需云账号或密钥。</p>
+<p class="meta">需要 Git 2.28+、Node.js 24 或 22.19+ 及 pnpm。 <a href="https://github.com/buttercannfly/git-for-agents/blob/main/src/examples/handoff.ts">查看源码</a></p>
+</div>
+<div class="codebox"><div class="terminal-top">bash</div><pre><code>git clone https://github.com/buttercannfly/git-for-agents.git
+cd git-for-agents
+pnpm install --frozen-lockfile
+pnpm demo 2 2</code></pre></div>
+</section>
+<section class="guides" id="guides">
+<div class="label">英文实操指南</div>
+<h2>搭建自己的 Git 服务</h2>
+<div class="guidegrid"><a href="../guides/sandbox-handoff/"><h3>恢复编程沙箱 ↗</h3><p>从旧沙箱推送，在新工作区克隆代码，核对两次提交 ID。</p></a>
+<a href="../guides/git-server-s3/"><h3>用 Node.js 和 S3 自托管 ↗</h3><p>设置存储桶，确认哪些数据必须留在磁盘上，验证首次推送。</p></a>
+<a href="../guides/git-server-cloudflare-workers/"><h3>部署到 Workers 和 R2 ↗</h3><p>用 Wrangler 在本地运行 Git 服务，再为每个仓库配置独立的 Durable Object。</p></a></div>
+<p class="meta" style="margin-top:30px">上线前请在入口处对 Git 读写做鉴权，并限制 <code>/_admin</code> 仅供内部使用。 <a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/deployment.zh-CN.md">部署注意事项</a></p>
+</section>
+</main>
+<footer class="wrap">
+<a class="brand" href="../zh-cn/"><img src="../assets/mark.svg" width="36" height="36" alt="">Git for Agents</a>
+<div><a href="https://github.com/buttercannfly/git-for-agents/blob/main/docs/benchmarks/README.zh-CN.md">性能测试</a>
+<a href="../benchmarks/workers/">Worker 交互看板</a>
+<a href="https://github.com/buttercannfly/git-for-agents/issues">反馈问题</a>
+<a href="../sitemap.xml">站点地图</a></div>
+</footer>
+</body>
+</html>

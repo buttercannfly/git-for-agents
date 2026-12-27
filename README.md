@@ -1,8 +1,8 @@
 # Git for Agents
 
-**High-throughput, self-hosted Git for AI agents.** Give each task its own remote on the first push.
+**A high-throughput, self-hosted Git server for AI coding agents.** Create a remote for each sandbox on its first push.
 
-[简体中文](README.zh-CN.md) · [Quickstart](#try-it-locally) · [Benchmarks](docs/benchmarks/README.md) · [Deploy](docs/deployment.md)
+[Website](https://buttercannfly.github.io/git-for-agents/) · [简体中文](README.zh-CN.md) · [Quickstart](#try-it-locally) · [Benchmarks](docs/benchmarks/README.md) · [Deploy](docs/deployment.md)
 
 ## Git for Agents vs. Cloudflare Artifacts
 
@@ -19,15 +19,17 @@ On the same Apple M4, Git for Agents handled **95.1 pushes/s** with a local S3 t
 | Access | Your gateway enforces permissions | [Built-in per-repo tokens](https://developers.cloudflare.com/artifacts/api/git-protocol/) |
 | Large imports | [90,604 objects in one push](docs/benchmarks/README.md#linux-import-in-one-push) in a Node.js test | [50,000 objects and 64 MiB per push](https://developers.cloudflare.com/artifacts/platform/limits/) |
 
+Looking for a [self-hosted Cloudflare Artifacts alternative](https://buttercannfly.github.io/git-for-agents/cloudflare-artifacts-alternative/)? Compare access controls, storage and push limits.
+
 ## One remote per task
 
-Give a coding sandbox a URL like `/task-42.git`. The agent can push with standard Git without calling a repo creation API. When the sandbox expires, the next one can clone the same URL and pick up at the last pushed commit.
+To [persist code across agent sandboxes](https://buttercannfly.github.io/git-for-agents/guides/sandbox-handoff/), give each task a URL like `/task-42.git`. The agent can push with standard Git without calling a repo creation API. When the sandbox expires, the next one can clone the same URL and pick up at the last pushed commit.
 
 ![Sandbox A pushes commit 2d84bc8 to task-42.git. Sandbox B clones it and gets the same commit.](docs/handoff.svg)
 
 Each repository has its own SQLite database and write queue. Small pushes stay in SQLite until the server uploads a batch. In our [storage test](#500-pushes-two-storage-patterns), **500 small pushes across 100 repos triggered zero extra S3 PUTs**.
 
-Self-host the TypeScript server on **Node.js + S3** or **Cloudflare Workers + Durable Objects + R2**. Both speak Git Smart HTTP v1/v2.
+Self-host the TypeScript server on [Node.js with SQLite and S3](https://buttercannfly.github.io/git-for-agents/guides/git-server-s3/) or [Cloudflare Workers with Durable Objects and R2](https://buttercannfly.github.io/git-for-agents/guides/git-server-cloudflare-workers/). Both speak Git Smart HTTP v1/v2.
 
 ## Try it locally
 
@@ -40,7 +42,9 @@ pnpm install --frozen-lockfile
 pnpm demo
 ```
 
-The demo pushes **100 projects**, saves five edits to each, then deletes the original workspaces. It restarts the Git service with the same SQLite and object storage, clones every repo into a fresh directory, and checks every commit ID and working tree.
+For a quick check, use `pnpm demo 2 2` to recover two repos and verify six commits.
+
+By default the demo pushes **100 projects**, saves five edits to each, then deletes the original workspaces. It restarts the Git service with the same SQLite and object storage, clones every repo into a fresh directory, and checks every commit ID and working tree.
 
 ```text
 PASS  100/100 repos recovered, 600 matching commits, 100 clean fsck checks
@@ -75,7 +79,7 @@ Each repo serializes ref updates independently. If two agents start from the sam
 | Eight pushes to eight separate branches | 8 accepted |
 | 98 requests for a cached full-clone pack | 98 cache hits, zero additional object-index reads recorded |
 
-[Raw Worker results](cf-do-report.json) · [Benchmark notes](docs/deployment.md#reading-the-benchmarks) · [Worker dashboard (Chinese)](https://durable-git-bench.pages.dev/)
+[Raw Worker results](cf-do-report.json) · [Benchmark notes](docs/deployment.md#reading-the-benchmarks) · [Worker dashboard (Chinese)](https://buttercannfly.github.io/git-for-agents/benchmarks/workers/)
 
 ## Before you deploy
 

@@ -1,7 +1,24 @@
 {
   "name": "git-for-agents",
   "version": "1.0.0",
-  "description": "Git for Agents — A self-hosted Git server for AI agents, written in TypeScript. Runs on Cloudflare Workers (Durable Objects + R2) or Node.js (SQLite + S3).",
+  "description": "Self-hosted Git server for AI coding agents and sandboxes. Push to create repos on Node.js with SQLite and S3 or Cloudflare Workers with Durable Objects and R2.",
+  "homepage": "https://buttercannfly.github.io/git-for-agents/",
+  "bugs": {
+    "url": "https://github.com/buttercannfly/git-for-agents/issues"
+  },
+  "keywords": [
+    "git-server",
+    "coding-agents",
+    "ai-agents",
+    "sandbox",
+    "self-hosted",
+    "git-smart-http",
+    "cloudflare-workers",
+    "durable-objects",
+    "cloudflare-r2",
+    "s3",
+    "sqlite"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/buttercannfly/git-for-agents.git"
